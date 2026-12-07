@@ -297,6 +297,12 @@ const letters = () => [...new Set(phrase().text.replace(/ /g,''))];
 const hidden = () => letters().filter(l=>!state.guessed.has(l));
 const consonantsLeft = () => hidden().filter(l=>!isVowel(l));
 const vowelsLeftToGuess = () => [...VOWELS].some(v=>!state.guessed.has(v));
+const wheelLayout = slots => {
+  const n = slots.length, ok = a => a.every((s,i)=>!(s.v===a[(i+1)%n].v && s.v===a[(i+2)%n].v));
+  let order = shuffle(slots);
+  for(let tries=0; tries<500 && !ok(order); tries++) order = shuffle(slots);
+  return order;
+};
 const wheelSlots = () => {
   const slots = WHEEL.map(s=>({...s}));
   if(state.view==='play' && !vowelsLeftToGuess()) slots.forEach(s=>{ if(s.v==='free') s.v = 'gift'; });
@@ -360,7 +366,7 @@ const part = key => { const p = PARTS.find(x=>x.key===key); return `<g class="pa
 const frosty = id => `<svg class="frosty" viewBox="0 0 300 330" role="img" aria-label="Frosty the Snowman">
   <defs><radialGradient id="snow-${id}" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#ECF1F8"/><stop offset="1" stop-color="#AFBDD4"/></radialGradient></defs>
   <defs><radialGradient id="aura-${id}"><stop offset="0" stop-color="#F2C14E" stop-opacity=".55"/><stop offset="1" stop-color="#F28C4E" stop-opacity="0"/></radialGradient></defs>
-  <g class="sun" style="transform-origin:262px 46px;transform:scale(.6)">
+  <g class="sun" style="transform-origin:262px 46px;transform:translate(-40px,10px) scale(.6)">
     <circle class="aura" cx="262" cy="46" r="46" fill="url(#aura-${id})"/>
     <g class="rays-spin" style="transform-origin:262px 46px"><g class="rays" style="transform-origin:262px 46px"><g stroke="#F2C14E" stroke-width="5" stroke-linecap="round"><path d="M262 8v12M262 72v12M224 46h12M288 46h12M235 19l8 8M281 65l8 8M289 19l-8 8M243 65l-8 8"/></g></g></g>
     <circle class="sun-core" cx="262" cy="46" r="20" fill="#F2C14E"/>
@@ -402,7 +408,7 @@ function meltFrosty(){
   svg.querySelector('.steam').style.transform = `translateY(${drop*.6}px)`;
   svg.querySelector('.puddle').style.transform = `scaleX(${.35+f*1.5})`;
   svg.querySelector('.puddle').style.opacity = .35 + f*.5;
-  svg.querySelector('.sun').style.transform = `translate(${-74*f}px,${26*f}px) scale(${.6+f*1.15})`;
+  svg.querySelector('.sun').style.transform = sunTransform(f);
   svg.style.setProperty('--heat', f);
   svg.classList.toggle('wet', state.melt>0);
   svg.classList.toggle('wobbly', state.melt>=3 && !gone);
@@ -411,6 +417,7 @@ function meltFrosty(){
   dropParts(svg);
 }
 
+const sunTransform = f => `translate(${-40-90*f}px,${10+30*f}px) scale(${.6+f*1.15})`;
 const meltScale = level => { const f = level / RULES.lives; return level>=RULES.lives ? [1.5,.07] : [1+f*.3, 1-f*.72]; };
 
 function dropParts(svg){
@@ -499,7 +506,7 @@ const wheel = (() => {
   return {
     label,
     spin(done){
-      const slots = shuffle(wheelSlots());
+      const slots = wheelLayout(wheelSlots());
       draw(slots);
       const idx = Math.floor(Math.random()*slots.length), centre = idx*seg + seg/2;
       const current = ((state.rotation % 360) + 360) % 360;
@@ -795,7 +802,7 @@ function pressLetter(l){
 
 function startPhrase(){
   clearTimeout(state.waitTimer);
-  Object.assign(state, {guessed:new Set(), fresh:new Set(), melt:0, bank:0, phase:'spin', freeVowelNote:false, value:0});
+  Object.assign(state, {guessed:new Set(), fresh:new Set(), melt:0, phase:'spin', freeVowelNote:false, value:0});
   state.view = 'play';
   render();
   setTimeout(()=>say(state.round===0 ? ['Hi, class! Let’s go!', '大家好！開始吧！'] : ['Here we go again!', '再來一題！']), 400);
