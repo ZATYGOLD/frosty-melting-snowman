@@ -133,8 +133,8 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 .tile.missed{color:var(--pink)}
 .pick-wrap{width:100%;display:flex;flex-direction:column;gap:.8vmin}
 .pick-title{margin:0;font-size:2vmin;font-weight:700;color:var(--soft);text-align:center}
-.pick-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vmin;width:100%}
-.pick-card{padding:.9vmin 1.4vmin;border-radius:12px;background:var(--navy2);border:2px solid var(--navy3);font-size:2.4vmin;font-weight:700;letter-spacing:.06em;text-align:center;transition:opacity .5s,transform .5s,border-color .3s,background .3s}
+.pick-list{display:flex;flex-wrap:wrap;justify-content:center;gap:1vmin;width:100%}
+.pick-card{padding:.7vmin 1.8vmin;border-radius:999px;background:var(--navy2);border:2px solid var(--navy3);font-size:2.4vmin;font-weight:700;letter-spacing:.06em;text-align:center;transition:opacity .5s,transform .5s,border-color .3s,background .3s}
 .pick-card.out{opacity:.2;text-decoration:line-through;transform:scale(.96)}
 .pick-card.only{border-color:var(--yellow);background:#3A3420;box-shadow:0 0 0 3px rgba(242,193,78,.25)}
 .pick-card.right{border-color:var(--teal);background:#1F4A48;opacity:1;text-decoration:none;transform:none}
@@ -263,7 +263,7 @@ const PHRASES = [
   {text:'SNOW IS WHITE',        icon:'❄️'},
   {text:'A HAPPY SNOWMAN',      icon:'😄'}
 ];
-const WHEEL = [{v:1}, {v:'free'}, {v:'sun'}, {v:2}, {v:'gift'}, {v:1}, {v:'sun'}, {v:'freeC'}, {v:1}, {v:'sun'}];
+const WHEEL = [{v:1}, {v:'free'}, {v:'sun'}, {v:2}, {v:'gift'}, {v:1}, {v:'sun'}, {v:'freeC'}, {v:1}, {v:2}];
 const PARTS = [
   {key:'nose',   at:1, from:[110,92],  to:[152,301,160]},
   {key:'button', at:2, from:[110,166], to:[70,303,0]},
@@ -290,12 +290,12 @@ const TOUR = [
   {icon:'☃️', en:'Work together!',      zh:'全班一起合作！猜出句子，在 Frosty <b>融化</b>之前救救他！'},
   {icon:'🎡', en:'1. Spin the wheel',   zh:'按「<b>轉轉盤</b>」。轉盤決定每個字母可以得到幾片雪花 ❄️。'},
   {icon:'🔤', en:'2. Say a consonant',  zh:'說出一個<b>子音</b>（不是 A E I O U）。<br>答對：字母每出現一次，就得到雪花！<br>答錯：Frosty 會融化一點。'},
-  {icon:'🤔', en:'Which phrase?',       zh:'看下面的<b>四個句子</b>。不可能的句子會<b>變灰色</b>！<br>不知道說什麼？試試看 💡 提示的字母。'},
+  {icon:'🤔', en:'Which words?',        zh:'看下面的<b>單字</b>。放不進去的單字會<b>變灰色</b>，找到的單字會<b>變綠色</b>！<br>不知道說什麼？試試看 💡 提示的字母。'},
   {icon:'🅰️', en:'3. Buy letters',     zh:'母音 A E I O U：按綠色「<b>買母音</b>」，花 <b>2 片雪花</b>。<br>子音：按紫色「<b>買子音</b>」，花 <b>3 片雪花</b>。'},
   {icon:'🎁', en:'Special spaces',      zh:'<b>FREE VOWEL</b>：免費母音　<b>FREE LETTER</b>：免費子音<br><b>FREE ❄️</b>：送你一片雪花　<b>☀️ SUN</b>：Frosty 會融化！'},
   {icon:'⭐', en:'Save Frosty, get stars', zh:'救回 Frosty 就能得到 <b>1–3 顆星星</b>。<br>最後還有<b>加分回合</b>，打破全班紀錄吧！'}
 ];
-const RULES = {tileStep:.45, lives:5, vowelPrice:2, consonantPrice:3, bonusSeconds:15, bonusGiven:'RSTLNE', bonusConsonants:3, bonusVowels:1, bonusStars:3};
+const RULES = {tileStep:.45, lives:6, vowelPrice:2, consonantPrice:3, bonusSeconds:15, bonusGiven:'RSTLNE', bonusConsonants:3, bonusVowels:1, bonusStars:3};
 const VOWELS = 'AEIOU';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -311,16 +311,25 @@ const letters = () => [...new Set(phrase().text.replace(/ /g,''))];
 const hidden = () => letters().filter(l=>!state.guessed.has(l));
 const consonantsLeft = () => hidden().filter(l=>!isVowel(l));
 const vowelsLeftToGuess = () => [...VOWELS].some(v=>!state.guessed.has(v));
-const makeChoices = correct => {
-  const others = shuffle(PHRASES.map((_,i)=>i).filter(i=>i!==correct)).slice(0,3);
-  return shuffle([correct, ...others]);
+const ALL_WORDS = [...new Set(PHRASES.flatMap(p=>p.text.split(' ')))].filter(w=>w.length>1);
+const WORD_BANK_SIZE = 8;
+const makeWords = correct => {
+  const real = [...new Set(PHRASES[correct].text.split(' '))].filter(w=>w.length>1);
+  const pool = shuffle(ALL_WORDS.filter(w=>!real.includes(w))), fake = [];
+  real.forEach(w=>{ const i = pool.findIndex(x=>x.length===w.length); if(i>=0) fake.push(pool.splice(i,1)[0]); });
+  const lengths = new Set(PHRASES[correct].text.split(' ').map(w=>w.length));
+  pool.sort((x,y)=>lengths.has(y.length) - lengths.has(x.length));
+  while(real.length + fake.length < WORD_BANK_SIZE && pool.length) fake.push(pool.shift());
+  return shuffle([...real, ...fake]);
 };
-const fitsPhrase = i => { const t = PHRASES[i].text, real = phrase().text; return [...state.guessed].every(g => t.includes(g) === real.includes(g)); };
+const phraseWords = () => phrase().text.split(' ');
+const fitsWord = w => phraseWords().some(p => p.length===w.length && [...p].every((c,i)=> state.guessed.has(c) ? w[i]===c : !state.guessed.has(w[i])));
+const foundWord = w => phraseWords().includes(w) && [...w].every(c=>state.guessed.has(c));
 const LETTER_ORDER = {consonant:'TNSRHLDCMWYFGPBVKJXQZ', vowel:'EAOIU'};
 const wheelLayout = slots => {
-  const n = slots.length, ok = a => a.every((s,i)=>!(s.v===a[(i+1)%n].v && s.v===a[(i+2)%n].v));
+  const n = slots.length, ok = a => a.every((s,i)=>s.v!==a[(i+1)%n].v);
   let order = shuffle(slots);
-  for(let tries=0; tries<500 && !ok(order); tries++) order = shuffle(slots);
+  for(let tries=0; tries<3000 && !ok(order); tries++) order = shuffle(slots);
   return order;
 };
 const wheelSlots = () => {
@@ -591,7 +600,7 @@ const VIEWS = {
         <div class="status-row"><span class="clue-icon" id="clue" title="Picture clue 看圖提示"></span><p class="status" id="status"></p></div>
         <div id="extra"></div>
         <div class="board" id="board"></div>
-        <div class="pick-wrap"><p class="pick-title">Which phrase? 是哪一句？</p><div class="pick-list" id="choices"></div></div>
+        <div class="pick-wrap"><p class="pick-title">Words that might be in the phrase · 可能出現的單字</p><div class="pick-list" id="choices"></div></div>
         <div class="tips" id="tips"></div>
         <div class="keys" id="keys">${LETTERS.map(l=>`<button class="key${isVowel(l)?' vowel':''}" type="button" data-letter="${l}">${l}<small></small></button>`).join('')}</div>
         <div class="actions" id="actions"></div>
@@ -691,11 +700,10 @@ function statusText(){
 }
 
 function renderChoices(){
-  const done = ['won','lost','bonusDone'].includes(state.phase), correct = state.view==='bonus' ? state.bonusIndex : state.order[state.round];
-  const live = state.choices.filter(fitsPhrase);
-  $('#choices').innerHTML = state.choices.map(i=>{
-    const cls = done ? (i===correct ? ' right' : ' out') : !fitsPhrase(i) ? ' out' : live.length===1 ? ' only' : '';
-    return `<div class="pick-card${cls}">${PHRASES[i].text}</div>`;
+  const done = ['won','lost','bonusDone'].includes(state.phase), real = phraseWords();
+  $('#choices').innerHTML = state.words.map(w=>{
+    const cls = done ? (real.includes(w) ? ' right' : ' out') : foundWord(w) ? ' right' : !fitsWord(w) ? ' out' : '';
+    return `<span class="pick-card${cls}">${w}</span>`;
   }).join('');
 }
 
@@ -843,7 +851,7 @@ function pressLetter(l){
 
 function startPhrase(){
   clearTimeout(state.waitTimer);
-  Object.assign(state, {guessed:new Set(), fresh:new Set(), melt:0, bank:0, phase:'spin', freeVowelNote:false, value:0, choices:makeChoices(state.order[state.round])});
+  Object.assign(state, {guessed:new Set(), fresh:new Set(), melt:0, bank:0, phase:'spin', freeVowelNote:false, value:0, words:makeWords(state.order[state.round])});
   state.view = 'play';
   render();
   setTimeout(()=>say(state.round===0 ? ['Hi, class! Let’s go!', '大家好！開始吧！'] : ['Here we go again!', '再來一題！']), 400);
@@ -948,7 +956,7 @@ const ACTIONS = {
     render();
   },
   bonusStart: () => {
-    Object.assign(state, {view:'bonus', guessed:new Set(RULES.bonusGiven.split('')), fresh:new Set(RULES.bonusGiven.split('')), picks:[], phase:'bonusPick', melt:0, choices:makeChoices(state.bonusIndex)});
+    Object.assign(state, {view:'bonus', guessed:new Set(RULES.bonusGiven.split('')), fresh:new Set(RULES.bonusGiven.split('')), picks:[], phase:'bonusPick', melt:0, words:makeWords(state.bonusIndex)});
     render();
   },
   bonusReveal: () => {
