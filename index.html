@@ -86,6 +86,12 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 .tear{transform-box:fill-box;transform-origin:center;animation:tear 1.1s ease-in infinite}
 .tear:nth-of-type(2){animation-delay:.55s}
 @keyframes tear{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
+.rays-spin{animation:sunspin calc(16s - var(--heat,0)*10s) linear infinite}
+@keyframes sunspin{to{transform:rotate(360deg)}}
+.sun-core{transform-box:fill-box;transform-origin:center;animation:sunpulse 2.4s ease-in-out infinite}
+@keyframes sunpulse{50%{transform:scale(1.08)}}
+.aura{transform-box:fill-box;transform-origin:center;opacity:calc(.35 + var(--heat,0)*.65);animation:aura 2.4s ease-in-out infinite}
+@keyframes aura{50%{transform:scale(1.18)}}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at 22% 35%,rgba(242,140,78,.55),transparent 62%);opacity:0}
 #flash.on{animation:flash 1s ease-out}
 @keyframes flash{30%{opacity:1}100%{opacity:0}}
@@ -105,14 +111,15 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 .step p{font-size:2.1vmin;margin:.6vmin 0 0;line-height:1.15}
 .step b{color:var(--yellow)}
 
-.play{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:2vw;width:100%;height:100%;align-items:center}
-.left{display:flex;flex-direction:column;align-items:center;gap:1.2vmin;height:100%;justify-content:center;min-height:0}
+.play{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:3vw;width:100%;height:100%;align-items:center;padding:2vmin 0}
+.left{display:flex;flex-direction:column;align-items:center;gap:1.6vmin;height:100%;justify-content:center;min-height:0}
 .left .art{max-height:56vh;height:56vh}
+.left .frosty{overflow:hidden}
 .lives{display:flex;gap:1.2vmin;margin:0;align-items:center}
 .stats{display:flex;gap:1.2vmin}
 .lives i{width:2.4vmin;height:2.4vmin;border-radius:50%;background:var(--teal);transition:background .3s,transform .3s}
 .lives i.used{background:var(--navy3);transform:scale(.7)}
-.right{display:flex;flex-direction:column;align-items:center;gap:1.6vmin}
+.right{display:flex;flex-direction:column;align-items:center;gap:2.4vmin;width:100%;max-width:980px;justify-self:center}
 .status{font-size:3.4vmin;font-weight:700;margin:0;line-height:1.15;text-align:center;min-height:1.2em}
 .status b{color:var(--yellow)}
 .status.win{color:var(--teal)}
@@ -134,7 +141,13 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 .key.picked{background:var(--pink);color:var(--cream);opacity:1}
 .right>#extra{width:100%;display:flex;justify-content:center}
 .right>#extra:empty{display:none}
-.status-row{display:flex;align-items:center;justify-content:center;gap:2vmin}
+.status-row{display:flex;align-items:center;justify-content:center;gap:2vmin;min-height:11vmin;width:100%}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vmin;width:100%;max-width:860px;min-height:8vmin;align-items:stretch}
+.actions:empty{visibility:hidden}
+.actions:has(> :only-child){display:flex;justify-content:center}
+.actions .btn{width:100%;font-size:clamp(14px,2.3vmin,25px);padding:.6em .5em;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em}
+.actions:has(> :only-child) .btn{width:auto;min-width:32%;padding:.6em 1.6em}
+.actions .btn .zh{margin-top:.25em}
 .clue-icon{font-size:6.4vmin;line-height:1;padding:.6vmin;border-radius:16px;background:var(--navy2);border:2px solid var(--navy3)}
 .btn.letter{background:#A99BF5;color:var(--navy);box-shadow:0 .14em 0 #6E5FC0}
 .stars{font-size:6.4vmin;line-height:1;letter-spacing:.1em}
@@ -243,9 +256,9 @@ const WHEEL = [{v:1}, {v:'free'}, {v:2}, {v:'sun'}, {v:1}, {v:3}, {v:'gift'}, {v
 const PARTS = [
   {key:'nose',   at:1, from:[110,92],  to:[152,301,160]},
   {key:'button', at:2, from:[110,166], to:[70,303,0]},
-  {key:'armL',   at:3, from:[66,160],  to:[36,300,-58]},
-  {key:'scarf',  at:4, from:[110,124], to:[170,300,16]},
-  {key:'armR',   at:5, from:[154,160], to:[198,299,62]}
+  {key:'armL',   at:3, from:[66,160],  to:[72,302,-36]},
+  {key:'scarf',  at:4, from:[110,124], to:[168,296,-6]},
+  {key:'armR',   at:5, from:[154,160], to:[150,303,36]}
 ];
 const PART_SHAPES = {
   nose:   '<path d="M0 -5 L38 1 L0 5 Z" fill="#F28C4E"/>',
@@ -264,11 +277,11 @@ const TOUR = [
   {icon:'☃️', en:'Work together!',      zh:'全班一起合作！猜出句子，在 Frosty <b>融化</b>之前救救他！'},
   {icon:'🎡', en:'1. Spin the wheel',   zh:'按「<b>轉轉盤</b>」。轉盤決定每個字母可以得到幾片雪花 ❄️。'},
   {icon:'🔤', en:'2. Say a consonant',  zh:'說出一個<b>子音</b>（不是 A E I O U）。<br>答對：字母每出現一次，就得到雪花！<br>答錯：Frosty 會融化一點。'},
-  {icon:'🅰️', en:'3. Buy letters',     zh:'母音 A E I O U：按綠色「<b>買母音</b>」，花 <b>2 片雪花</b>。<br>子音：按紫色「<b>買子音</b>」，花 <b>1 片雪花</b>。'},
+  {icon:'🅰️', en:'3. Buy letters',     zh:'母音 A E I O U：按綠色「<b>買母音</b>」，花 <b>2 片雪花</b>。<br>子音：按紫色「<b>買子音</b>」，花 <b>3 片雪花</b>。'},
   {icon:'🎁', en:'Special spaces',      zh:'<b>FREE VOWEL</b>：免費母音　<b>FREE LETTER</b>：免費子音<br><b>FREE ❄️</b>：送你一片雪花　<b>☀️ SUN</b>：Frosty 會融化！'},
   {icon:'⭐', en:'Save Frosty, get stars', zh:'救回 Frosty 就能得到 <b>1–3 顆星星</b>。<br>最後還有<b>加分回合</b>，打破全班紀錄吧！'}
 ];
-const RULES = {tileStep:.45, lives:6, vowelPrice:2, consonantPrice:1, bonusSeconds:15, bonusGiven:'RSTLNE', bonusConsonants:3, bonusVowels:1, bonusStars:3};
+const RULES = {tileStep:.45, lives:6, vowelPrice:2, consonantPrice:3, bonusSeconds:15, bonusGiven:'RSTLNE', bonusConsonants:3, bonusVowels:1, bonusStars:3};
 const VOWELS = 'AEIOU';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -346,7 +359,12 @@ const part = key => { const p = PARTS.find(x=>x.key===key); return `<g class="pa
 
 const frosty = id => `<svg class="frosty" viewBox="0 0 300 330" role="img" aria-label="Frosty the Snowman">
   <defs><radialGradient id="snow-${id}" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#ECF1F8"/><stop offset="1" stop-color="#AFBDD4"/></radialGradient></defs>
-  <g class="sun" style="transform-origin:262px 46px;transform:scale(.6)"><g class="rays" style="transform-origin:262px 46px"><g stroke="#F2C14E" stroke-width="5" stroke-linecap="round"><path d="M262 8v12M262 72v12M224 46h12M288 46h12M235 19l8 8M281 65l8 8M289 19l-8 8M243 65l-8 8"/></g></g><circle cx="262" cy="46" r="20" fill="#F2C14E"/></g>
+  <defs><radialGradient id="aura-${id}"><stop offset="0" stop-color="#F2C14E" stop-opacity=".55"/><stop offset="1" stop-color="#F28C4E" stop-opacity="0"/></radialGradient></defs>
+  <g class="sun" style="transform-origin:262px 46px;transform:scale(.6)">
+    <circle class="aura" cx="262" cy="46" r="46" fill="url(#aura-${id})"/>
+    <g class="rays-spin" style="transform-origin:262px 46px"><g class="rays" style="transform-origin:262px 46px"><g stroke="#F2C14E" stroke-width="5" stroke-linecap="round"><path d="M262 8v12M262 72v12M224 46h12M288 46h12M235 19l8 8M281 65l8 8M289 19l-8 8M243 65l-8 8"/></g></g></g>
+    <circle class="sun-core" cx="262" cy="46" r="20" fill="#F2C14E"/>
+  </g>
   <ellipse class="puddle" cx="110" cy="304" rx="70" ry="12" fill="#9FC3E3" style="transform-origin:110px 304px;transform:scaleX(.35);opacity:.35"/>
   <g class="ripples" fill="none" stroke="#CFE3F5" stroke-width="2"><ellipse cx="110" cy="305" rx="70" ry="11"/><ellipse cx="110" cy="305" rx="70" ry="11"/></g>
   <g class="debris-layer"></g>
@@ -384,7 +402,8 @@ function meltFrosty(){
   svg.querySelector('.steam').style.transform = `translateY(${drop*.6}px)`;
   svg.querySelector('.puddle').style.transform = `scaleX(${.35+f*1.5})`;
   svg.querySelector('.puddle').style.opacity = .35 + f*.5;
-  svg.querySelector('.sun').style.transform = `scale(${.6+f*1})`;
+  svg.querySelector('.sun').style.transform = `translate(${-74*f}px,${26*f}px) scale(${.6+f*1.15})`;
+  svg.style.setProperty('--heat', f);
   svg.classList.toggle('wet', state.melt>0);
   svg.classList.toggle('wobbly', state.melt>=3 && !gone);
   svg.querySelectorAll('.drip').forEach((d,i)=>{ d.style.transform = `scaleY(${gone ? 0 : Math.max(0, state.melt - (i%2)) * .22})`; });
@@ -480,7 +499,7 @@ const wheel = (() => {
   return {
     label,
     spin(done){
-      const slots = wheelSlots();
+      const slots = shuffle(wheelSlots());
       draw(slots);
       const idx = Math.floor(Math.random()*slots.length), centre = idx*seg + seg/2;
       const current = ((state.rotation % 360) + 360) % 360;
@@ -546,7 +565,7 @@ const VIEWS = {
         <div id="extra"></div>
         <div class="board" id="board"></div>
         <div class="keys" id="keys">${LETTERS.map(l=>`<button class="key${isVowel(l)?' vowel':''}" type="button" data-letter="${l}">${l}<small></small></button>`).join('')}</div>
-        <div class="row" id="actions"></div>
+        <div class="actions" id="actions"></div>
       </div>
     </div>`,
 
@@ -715,7 +734,11 @@ const revealHold = count => 700 + count*RULES.tileStep*1000;
 
 function meltFX(){
   const svg = stage.querySelector('.frosty'), flash = $('#flash');
-  if(svg){ svg.classList.remove('fx'); void svg.getBoundingClientRect(); svg.classList.add('fx'); }
+  if(svg){
+    svg.classList.remove('fx'); void svg.getBoundingClientRect(); svg.classList.add('fx');
+    clearTimeout(state.fxTimer);
+    state.fxTimer = setTimeout(()=>svg.classList.remove('fx'), 2200);
+  }
   flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
 }
 
