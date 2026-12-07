@@ -247,7 +247,7 @@ const consonantsLeft = () => hidden().filter(l=>!isVowel(l));
 const vowelsLeftToGuess = () => [...VOWELS].some(v=>!state.guessed.has(v));
 const wheelSlots = () => {
   const slots = WHEEL.map(s=>({...s}));
-  if(state.view==='play' && !vowelsLeftToGuess()){ let n = 0; slots.forEach(s=>{ if(s.v==='free') s.v = n++ ? 'gift' : 'sun'; }); }
+  if(state.view==='play' && !vowelsLeftToGuess()) slots.forEach(s=>{ if(s.v==='free') s.v = 'gift'; });
   return slots;
 };
 const totalStars = () => state.stars.reduce((a,b)=>a+b,0) + state.bonusStar;
