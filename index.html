@@ -263,7 +263,7 @@ const PHRASES = [
   {text:'SNOW IS WHITE',        icon:'❄️'},
   {text:'A HAPPY SNOWMAN',      icon:'😄'}
 ];
-const WHEEL = [{v:1}, {v:'free'}, {v:'sun'}, {v:2}, {v:'gift'}, {v:1}, {v:'freeC'}, {v:'sun'}];
+const WHEEL = [{v:1}, {v:'free'}, {v:'sun'}, {v:2}, {v:'gift'}, {v:1}, {v:'sun'}, {v:'freeC'}, {v:1}, {v:'sun'}];
 const PARTS = [
   {key:'nose',   at:1, from:[110,92],  to:[152,301,160]},
   {key:'button', at:2, from:[110,166], to:[70,303,0]},
@@ -278,7 +278,9 @@ const PART_SHAPES = {
   armR:   '<path d="M0 0 L48 -38 M30 -24 L42 -48 M30 -24 L54 -20" stroke="#7A4A2A" stroke-width="5" stroke-linecap="round" fill="none"/>',
   scarf:  '<path d="M-40 -8 Q0 8 40 -8 L40 5 Q0 21 -40 5 Z" fill="#E8467C"/><rect x="18" y="0" width="16" height="44" rx="6" fill="#E8467C" transform="rotate(-12 26 2)"/>'
 };
-const MOODS = ['happy','uneasy','worried','scared','panic','crying','crying'];
+const MOODS = ['happy','uneasy','worried','scared','panic','crying'];
+const moodFor = m => m>=RULES.lives ? 'crying' : MOODS[Math.min(4, Math.round(m/RULES.lives*5))];
+const lineFor = m => MELT_LINES[m>=RULES.lives ? 6 : Math.min(5, Math.max(1, Math.round(m/RULES.lives*5)))];
 const MELT_LINES = [null,
   ['It’s hot!', '好熱！'], ['Oh no!', '糟糕！'], ['Help me!', '救救我！'],
   ['Hurry, class!', '快一點！'], ['I’m melting!', '我快融化了！'], ['Nooo!', '不～！']];
@@ -293,7 +295,7 @@ const TOUR = [
   {icon:'🎁', en:'Special spaces',      zh:'<b>FREE VOWEL</b>：免費母音　<b>FREE LETTER</b>：免費子音<br><b>FREE ❄️</b>：送你一片雪花　<b>☀️ SUN</b>：Frosty 會融化！'},
   {icon:'⭐', en:'Save Frosty, get stars', zh:'救回 Frosty 就能得到 <b>1–3 顆星星</b>。<br>最後還有<b>加分回合</b>，打破全班紀錄吧！'}
 ];
-const RULES = {tileStep:.45, lives:6, vowelPrice:2, consonantPrice:3, bonusSeconds:15, bonusGiven:'RSTLNE', bonusConsonants:3, bonusVowels:1, bonusStars:3};
+const RULES = {tileStep:.45, lives:5, vowelPrice:2, consonantPrice:3, bonusSeconds:15, bonusGiven:'RSTLNE', bonusConsonants:3, bonusVowels:1, bonusStars:3};
 const VOWELS = 'AEIOU';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -431,7 +433,7 @@ function meltFrosty(){
   svg.classList.toggle('wet', state.melt>0);
   svg.classList.toggle('wobbly', state.melt>=3 && !gone);
   svg.querySelectorAll('.drip').forEach((d,i)=>{ d.style.transform = `scaleY(${gone ? 0 : Math.max(0, state.melt - (i%2)) * .22})`; });
-  if(!svg.dataset.mood || (svg.dataset.mood!=='joy' && svg.dataset.mood!==MOODS[state.melt])) setMood(MOODS[state.melt], svg);
+  if(!svg.dataset.mood || (svg.dataset.mood!=='joy' && svg.dataset.mood!==moodFor(state.melt))) setMood(moodFor(state.melt), svg);
   dropParts(svg);
 }
 
@@ -479,7 +481,7 @@ function cheer(){
   setMood('joy', svg);
   say(CHEER_LINES[Math.floor(Math.random()*CHEER_LINES.length)]);
   clearTimeout(state.cheerTimer);
-  state.cheerTimer = setTimeout(()=>{ if(!['won'].includes(state.phase)) setMood(MOODS[state.melt]); }, 2200);
+  state.cheerTimer = setTimeout(()=>{ if(!['won'].includes(state.phase)) setMood(moodFor(state.melt)); }, 2200);
 }
 
 const toast = (() => {
@@ -791,13 +793,13 @@ function meltFX(){
 function meltOne(){
   state.melt = Math.min(RULES.lives, state.melt+1);
   clearTimeout(state.cheerTimer);
-  setMood(MOODS[state.melt]);
+  setMood(moodFor(state.melt));
   meltFX();
-  say(MELT_LINES[state.melt], true);
+  say(lineFor(state.melt), true);
 }
 
 function endPhrase(won){
-  const stars = won ? (state.melt<=1 ? 3 : state.melt<=3 ? 2 : 1) : 0;
+  const stars = won ? (state.melt<=1 ? 3 : state.melt<=Math.floor(RULES.lives/2) ? 2 : 1) : 0;
   state.stars[state.round] = stars;
   state.phase = won ? 'won' : 'lost';
   if(won){ sound.win(); toast(`You saved Frosty! ${'⭐'.repeat(stars)}`); } else sound.melt();
