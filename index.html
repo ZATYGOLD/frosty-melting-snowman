@@ -67,6 +67,25 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 @keyframes rays{to{transform:rotate(135deg)}}
 .frosty.fx .sun{animation:glow 1.8s ease-out}
 @keyframes glow{35%{filter:drop-shadow(0 0 22px #F2C14E) brightness(1.35)}}
+.art{position:relative}
+.bubble{position:relative;align-self:center;min-height:7.6vmin;max-width:92%;padding:.9vmin 2.2vmin;border-radius:20px;background:var(--cream);color:var(--navy);font-size:2.8vmin;font-weight:700;text-align:center;line-height:1.15;box-shadow:0 .8vmin 2vmin #0006;opacity:0;transform:scale(.7) translateY(10px);transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+.bubble::after{content:"";position:absolute;left:30%;bottom:-1.6vmin;border-left:1.4vmin solid transparent;border-right:1.4vmin solid transparent;border-top:1.8vmin solid var(--cream)}
+.bubble.on{opacity:1;transform:none}
+.bubble.sad{background:#FFE1E9}
+.bubble.sad::after{border-top-color:#FFE1E9}
+.bubble .zh{color:#5A5470;font-size:.78em;margin-top:.2em}
+.debris{transform-box:view-box;transform-origin:0 0;transition:transform 1.3s cubic-bezier(.45,0,.55,1.35),opacity 1s}
+.drip{transition:transform 1.6s cubic-bezier(.3,1.2,.5,1)}
+.ripples ellipse{opacity:0;transform-box:fill-box;transform-origin:center}
+.frosty.wet .ripples ellipse{animation:ripple 2.6s ease-out infinite}
+.frosty.wet .ripples ellipse:nth-child(2){animation-delay:1.3s}
+@keyframes ripple{0%{opacity:.8;transform:scale(.4)}100%{opacity:0;transform:scale(1.5)}}
+.wob{transform-origin:110px 304px}
+.frosty.wobbly .wob{animation:wobble 1.8s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.965)}}
+.tear{transform-box:fill-box;transform-origin:center;animation:tear 1.1s ease-in infinite}
+.tear:nth-of-type(2){animation-delay:.55s}
+@keyframes tear{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at 22% 35%,rgba(242,140,78,.55),transparent 62%);opacity:0}
 #flash.on{animation:flash 1s ease-out}
 @keyframes flash{30%{opacity:1}100%{opacity:0}}
@@ -88,7 +107,7 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 
 .play{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:2vw;width:100%;height:100%;align-items:center}
 .left{display:flex;flex-direction:column;align-items:center;gap:1.2vmin;height:100%;justify-content:center;min-height:0}
-.left .art{max-height:64vh;height:64vh}
+.left .art{max-height:56vh;height:56vh}
 .lives{display:flex;gap:1.2vmin;margin:0;align-items:center}
 .stats{display:flex;gap:1.2vmin}
 .lives i{width:2.4vmin;height:2.4vmin;border-radius:50%;background:var(--teal);transition:background .3s,transform .3s}
@@ -220,6 +239,25 @@ const PHRASES = [
   {text:'A HAPPY SNOWMAN',      icon:'😄'}
 ];
 const WHEEL = [{v:1}, {v:'free'}, {v:2}, {v:'sun'}, {v:1}, {v:5}, {v:'free'}, {v:2}, {v:'sun'}, {v:1}, {v:3}];
+const PARTS = [
+  {key:'nose',   at:1, from:[110,92],  to:[152,301,160]},
+  {key:'button', at:2, from:[110,166], to:[70,303,0]},
+  {key:'armL',   at:3, from:[66,160],  to:[36,300,-58]},
+  {key:'scarf',  at:4, from:[110,124], to:[170,300,16]},
+  {key:'armR',   at:5, from:[154,160], to:[198,299,62]}
+];
+const PART_SHAPES = {
+  nose:   '<path d="M0 -5 L38 1 L0 5 Z" fill="#F28C4E"/>',
+  button: '<circle r="5" fill="#1E1B2E"/>',
+  armL:   '<path d="M0 0 L-48 -38 M-30 -24 L-42 -48 M-30 -24 L-54 -20" stroke="#7A4A2A" stroke-width="5" stroke-linecap="round" fill="none"/>',
+  armR:   '<path d="M0 0 L48 -38 M30 -24 L42 -48 M30 -24 L54 -20" stroke="#7A4A2A" stroke-width="5" stroke-linecap="round" fill="none"/>',
+  scarf:  '<path d="M-40 -8 Q0 8 40 -8 L40 5 Q0 21 -40 5 Z" fill="#E8467C"/><rect x="18" y="0" width="16" height="44" rx="6" fill="#E8467C" transform="rotate(-12 26 2)"/>'
+};
+const MOODS = ['happy','uneasy','worried','scared','panic','crying','crying'];
+const MELT_LINES = [null,
+  ['It’s hot!', '好熱！'], ['Oh no!', '糟糕！'], ['Help me!', '救救我！'],
+  ['Hurry, class!', '快一點！'], ['I’m melting!', '我快融化了！'], ['Nooo!', '不～！']];
+const CHEER_LINES = [['Yes!', '好耶！'], ['Great job!', '做得好！'], ['Thank you!', '謝謝你們！'], ['So cool!', '好涼快！'], ['You did it!', '你們好棒！']];
 const SLOT_COLORS = {1:'#5BC0BE', 2:'#E8467C', 3:'#F2C14E', 5:'#F28C4E', free:'#FBF7F0', sun:'#1E1B2E', gift:'#A99BF5'};
 const TOUR = [
   {icon:'☃️', en:'Work together!',      zh:'全班一起合作！猜出句子，在 Frosty <b>融化</b>之前救救他！'},
@@ -290,27 +328,46 @@ const choices = (key, values) => `<div class="choices">${values.map(n=>`<button 
 const steps = list => `<div class="steps">${list.map(([icon,text])=>`<div class="step"><span class="step-icon">${icon}</span><p>${text}</p></div>`).join('')}</div>`;
 const starRow = (n, max=3) => `<span class="stars">${Array.from({length:max},(_,i)=>`<span class="${i<n?'':'off'}">⭐</span>`).join('')}</span>`;
 
+const INK = 'stroke="#1E1B2E" stroke-width="3" stroke-linecap="round" fill="none"';
+const SWEAT = (x,y) => `<path d="M${x} ${y} q-5 8 0 11 q5 -3 0 -11z" fill="#9FC3E3"/>`;
+const BIG_EYES = r => `<circle cx="97" cy="80" r="${r}"/><circle cx="123" cy="80" r="${r}"/><circle cx="99" cy="78" r="1.6" fill="#FBF7F0"/><circle cx="125" cy="78" r="1.6" fill="#FBF7F0"/>`;
+const FACES = {
+  happy:   `<circle cx="97" cy="80" r="4.5"/><circle cx="123" cy="80" r="4.5"/><circle cx="96" cy="101" r="2.4"/><circle cx="103" cy="105" r="2.4"/><circle cx="110" cy="107" r="2.4"/><circle cx="117" cy="105" r="2.4"/><circle cx="124" cy="101" r="2.4"/>`,
+  joy:     `<path d="M91 82 q6 -8 12 0 M117 82 q6 -8 12 0" ${INK}/><path d="M96 100 Q110 116 124 100 Z" fill="#1E1B2E"/>`,
+  uneasy:  `<circle cx="97" cy="80" r="4.5"/><circle cx="123" cy="80" r="4.5"/><path d="M101 104 Q110 108 119 104" ${INK}/>`,
+  worried: `<circle cx="97" cy="80" r="4.5"/><circle cx="123" cy="80" r="4.5"/><path d="M89 71 L103 67 M117 67 L131 71 M101 106 L119 106" ${INK}/>${SWEAT(140,70)}`,
+  scared:  `${BIG_EYES(6)}<path d="M88 69 L103 62 M117 62 L132 69" ${INK}/><ellipse cx="110" cy="107" rx="5" ry="6.5"/>${SWEAT(140,68)}${SWEAT(80,74)}`,
+  panic:   `${BIG_EYES(6.8)}<path d="M87 70 L103 61 M117 61 L133 70 M96 107 q3.5 -4 7 0 t7 0 t7 0 t7 0" ${INK}/>${SWEAT(140,66)}${SWEAT(80,72)}${SWEAT(146,90)}`,
+  crying:  `<path d="M91 78 q6 5 12 0 M117 78 q6 5 12 0 M88 70 L103 66 M117 66 L132 70" ${INK}/><path d="M98 112 Q110 99 122 112 Z" fill="#1E1B2E"/><path class="tear" d="M95 84 q-4 7 0 9 q4 -2 0 -9z" fill="#9FC3E3"/><path class="tear" d="M125 84 q-4 7 0 9 q4 -2 0 -9z" fill="#9FC3E3"/>`
+};
+const DRIPS = [[58,272],[82,296],[138,296],[162,272],[68,184],[152,184]];
+const part = key => { const p = PARTS.find(x=>x.key===key); return `<g class="part" data-part="${key}" transform="translate(${p.from[0]} ${p.from[1]})">${PART_SHAPES[key]}</g>`; };
+
 const frosty = id => `<svg class="frosty" viewBox="0 0 300 330" role="img" aria-label="Frosty the Snowman">
   <defs><radialGradient id="snow-${id}" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#ECF1F8"/><stop offset="1" stop-color="#AFBDD4"/></radialGradient></defs>
   <g class="sun" style="transform-origin:262px 46px;transform:scale(.6)"><g class="rays" style="transform-origin:262px 46px"><g stroke="#F2C14E" stroke-width="5" stroke-linecap="round"><path d="M262 8v12M262 72v12M224 46h12M288 46h12M235 19l8 8M281 65l8 8M289 19l-8 8M243 65l-8 8"/></g></g><circle cx="262" cy="46" r="20" fill="#F2C14E"/></g>
   <ellipse class="puddle" cx="110" cy="304" rx="70" ry="12" fill="#9FC3E3" style="transform-origin:110px 304px;transform:scaleX(.35);opacity:.35"/>
-  <g class="hit" style="transform-origin:110px 304px">
+  <g class="ripples" fill="none" stroke="#CFE3F5" stroke-width="2"><ellipse cx="110" cy="305" rx="70" ry="11"/><ellipse cx="110" cy="305" rx="70" ry="11"/></g>
+  <g class="debris-layer"></g>
+  <g class="hit" style="transform-origin:110px 304px"><g class="wob">
     <g class="man" style="transform-origin:110px 304px">
-      <g stroke="#7A4A2A" stroke-width="5" stroke-linecap="round" fill="none"><path d="M66 160 L18 122 M36 136 L24 112 M36 136 L12 140"/><path d="M154 160 L202 122 M184 136 L196 112 M184 136 L208 140"/></g>
+      ${part('armL')}${part('armR')}
       <circle cx="110" cy="240" r="64" fill="url(#snow-${id})"/>
       <circle cx="110" cy="158" r="48" fill="url(#snow-${id})"/>
       <circle cx="110" cy="88" r="36" fill="url(#snow-${id})"/>
-      <g fill="#1E1B2E"><circle cx="110" cy="146" r="5"/><circle cx="110" cy="166" r="5"/><circle cx="110" cy="186" r="5"/><circle cx="97" cy="80" r="4.5"/><circle cx="123" cy="80" r="4.5"/><circle cx="96" cy="101" r="2.4"/><circle cx="103" cy="105" r="2.4"/><circle cx="110" cy="107" r="2.4"/><circle cx="117" cy="105" r="2.4"/><circle cx="124" cy="101" r="2.4"/></g>
-      <path d="M110 87 L148 93 L110 97 Z" fill="#F28C4E"/>
-      <path d="M70 116 Q110 132 150 116 L150 129 Q110 145 70 129 Z" fill="#E8467C"/>
-      <rect x="128" y="124" width="16" height="44" rx="6" fill="#E8467C" transform="rotate(-12 136 126)"/>
+      ${DRIPS.map(([x,y])=>`<path class="drip" d="M${x} ${y} q-4 0 -4 6 v20 q0 6 4 6 q4 0 4 -6 v-20 q0 -6 -4 -6z" fill="#CFE0F0" style="transform-origin:${x}px ${y}px;transform:scaleY(0)"/>`).join('')}
+      <g fill="#1E1B2E"><circle cx="110" cy="146" r="5"/><circle cx="110" cy="186" r="5"/></g>
+      ${part('button')}
+      <g class="face" fill="#1E1B2E">${FACES.happy}</g>
+      ${part('nose')}
+      ${part('scarf')}
     </g>
     <g class="hat" style="transform-origin:110px 60px">
       <rect x="80" y="10" width="60" height="50" rx="4" fill="#15131F"/>
       <rect x="80" y="43" width="60" height="9" fill="#F2C14E"/>
       <rect x="64" y="56" width="92" height="10" rx="5" fill="#15131F"/>
     </g>
-  </g>
+  </g></g>
   <g class="steam" fill="#FBF7F0"><circle cx="44" cy="150" r="9"/><circle cx="178" cy="140" r="11"/><circle cx="36" cy="210" r="8"/></g>
   <g class="drops" fill="#9FC3E3"><path d="M52 200q-7 12 0 16q7-4 0-16z"/><path d="M168 205q-7 12 0 16q7-4 0-16z"/><path d="M46 250q-7 12 0 16q7-4 0-16z"/><path d="M174 255q-7 12 0 16q7-4 0-16z"/><path d="M78 284q-7 12 0 16q7-4 0-16z"/><path d="M142 286q-7 12 0 16q7-4 0-16z"/></g>
 </svg>`;
@@ -327,6 +384,57 @@ function meltFrosty(){
   svg.querySelector('.puddle').style.transform = `scaleX(${.35+f*1.5})`;
   svg.querySelector('.puddle').style.opacity = .35 + f*.5;
   svg.querySelector('.sun').style.transform = `scale(${.6+f*1})`;
+  svg.classList.toggle('wet', state.melt>0);
+  svg.classList.toggle('wobbly', state.melt>=3 && !gone);
+  svg.querySelectorAll('.drip').forEach((d,i)=>{ d.style.transform = `scaleY(${gone ? 0 : Math.max(0, state.melt - (i%2)) * .22})`; });
+  if(!svg.dataset.mood || (svg.dataset.mood!=='joy' && svg.dataset.mood!==MOODS[state.melt])) setMood(MOODS[state.melt], svg);
+  dropParts(svg);
+}
+
+const meltScale = level => { const f = level / RULES.lives; return level>=RULES.lives ? [1.5,.07] : [1+f*.3, 1-f*.72]; };
+
+function dropParts(svg){
+  PARTS.forEach(p=>{
+    if(p.at>state.melt || svg.querySelector(`.debris[data-part="${p.key}"]`)) return;
+    const [sx, sy] = meltScale(p.at-1);
+    const x = 110 + (p.from[0]-110)*sx, y = 304 - (304-p.from[1])*sy;
+    svg.querySelector(`.part[data-part="${p.key}"]`).style.display = 'none';
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','debris'); g.dataset.part = p.key;
+    g.innerHTML = PART_SHAPES[p.key];
+    g.style.transform = `translate(${x}px,${y}px) rotate(0deg)`;
+    svg.querySelector('.debris-layer').appendChild(g);
+    g.getBoundingClientRect();
+    requestAnimationFrame(()=>{ g.style.transform = `translate(${p.to[0]}px,${p.to[1]}px) rotate(${p.to[2]}deg)`; });
+  });
+}
+
+function setMood(mood, svg=stage.querySelector('.frosty')){
+  if(!svg) return;
+  svg.dataset.mood = mood;
+  svg.querySelector('.face').innerHTML = FACES[mood];
+}
+
+const say = (() => {
+  let timer = null;
+  return ([en, zh], sad=false, ms=2600) => {
+    const el = $('#bubble');
+    if(!el) return;
+    el.innerHTML = `${en}<span class="zh">${zh}</span>`;
+    el.classList.toggle('sad', sad);
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    clearTimeout(timer);
+    timer = setTimeout(()=>el.classList.remove('on'), ms);
+  };
+})();
+
+function cheer(){
+  const svg = stage.querySelector('.frosty');
+  if(!svg) return;
+  setMood('joy', svg);
+  say(CHEER_LINES[Math.floor(Math.random()*CHEER_LINES.length)]);
+  clearTimeout(state.cheerTimer);
+  state.cheerTimer = setTimeout(()=>{ if(!['won'].includes(state.phase)) setMood(MOODS[state.melt]); }, 2200);
 }
 
 const toast = (() => {
@@ -430,7 +538,7 @@ const VIEWS = {
     </div></div>`,
 
   play: () => `<div class="play">
-      <div class="left"><div class="art" id="art">${frosty('play')}</div><p class="lives" id="lives"></p><div class="stats" id="stats"></div></div>
+      <div class="left"><div class="bubble" id="bubble"></div><div class="art" id="art">${frosty('play')}</div><p class="lives" id="lives"></p><div class="stats" id="stats"></div></div>
       <div class="right">
         <p class="status" id="status"></p>
         <div id="extra"></div>
@@ -604,7 +712,10 @@ function meltFX(){
 
 function meltOne(){
   state.melt = Math.min(RULES.lives, state.melt+1);
+  clearTimeout(state.cheerTimer);
+  setMood(MOODS[state.melt]);
   meltFX();
+  say(MELT_LINES[state.melt], true);
 }
 
 function endPhrase(won){
@@ -613,6 +724,7 @@ function endPhrase(won){
   state.phase = won ? 'won' : 'lost';
   if(won){ sound.win(); toast(`You saved Frosty! ${'⭐'.repeat(stars)}`); } else sound.melt();
   update();
+  if(won){ setMood('joy'); say(['You saved me!', '你們救了我！'], false, 4000); }
 }
 
 function pressLetter(l){
@@ -624,7 +736,7 @@ function pressLetter(l){
     const cost = state.phase==='buy' ? RULES.vowelPrice : 0;
     if(cost) addBank(-cost);
     reveal(l);
-    if(count) sound.ding(count); else { sound.miss(); toast(`No ${l}! 沒有 ${l}！`, true); }
+    if(count){ sound.ding(count); cheer(); } else { sound.miss(); toast(`No ${l}! 沒有 ${l}！`, true); }
     afterLetter(count ? revealHold(count) : 1200);
     return;
   }
@@ -634,6 +746,7 @@ function pressLetter(l){
     addBank(earned);
     sound.ding(count); setTimeout(()=>sound.coin(), count*RULES.tileStep*1000);
     toast(`${count} × ${l}! +${earned} ❄️`);
+    cheer();
   } else {
     meltOne(); sound.miss();
     toast(`No ${l}! Frosty melts! 沒有 ${l}！`, true);
@@ -646,6 +759,7 @@ function startPhrase(){
   Object.assign(state, {guessed:new Set(), fresh:new Set(), melt:0, bank:0, phase:'spin', clue:false, freeVowelNote:false, value:0});
   state.view = 'play';
   render();
+  setTimeout(()=>say(state.round===0 ? ['Hi, class! Let’s go!', '大家好！開始吧！'] : ['Here we go again!', '再來一題！']), 400);
 }
 
 function clearTimer(){ clearInterval(state.timer); state.timer = null; }
