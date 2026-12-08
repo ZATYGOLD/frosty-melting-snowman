@@ -1,0 +1,23 @@
+.wheel-wrap{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(14,12,24,.72);opacity:0;pointer-events:none;transition:opacity .25s}
+.wheel-wrap.on{opacity:1;pointer-events:auto}
+.wheel-box{position:relative;width:min(74vmin,720px);aspect-ratio:1}
+.wheel-box svg{width:100%;height:100%}
+#wheel-rot{transform-origin:200px 200px;transition:transform 4.2s cubic-bezier(.12,.62,.16,1)}
+.pointer{position:absolute;left:50%;top:-1vmin;transform:translateX(-50%);width:0;height:0;border-left:3.4vmin solid transparent;border-right:3.4vmin solid transparent;border-top:6vmin solid var(--cream);filter:drop-shadow(0 .6vmin .6vmin #0008);z-index:2}
+.wheel-result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;padding:.35em 1em;border-radius:48px;text-align:center;line-height:1.05;background:var(--cream);color:var(--navy);font-size:5.6vmin;font-weight:700;white-space:nowrap;box-shadow:0 1vmin 4vmin #000a;transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+.wheel-result.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+.tour{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(14,12,24,.82);opacity:0;pointer-events:none;transition:opacity .25s}
+.tour.on{opacity:1;pointer-events:auto}
+.tour-card{width:min(900px,88vw);background:var(--navy2);border:3px solid var(--navy3);border-radius:28px;padding:3vmin 4vmin;display:flex;flex-direction:column;align-items:center;gap:1.6vmin;text-align:center;box-shadow:0 2vmin 6vmin #000a}
+.tour-step{font-size:2.8vmin;font-weight:700;color:var(--soft);margin:0}
+.tour-icon{font-size:10vmin;line-height:1}
+.tour-en{font-size:4.2vmin;font-weight:700;margin:0;color:var(--yellow)}
+.tour-zh{font-size:3.2vmin;margin:0;line-height:1.5}
+.tour-zh b{color:var(--teal)}
+.tour-dots{display:flex;gap:1.2vmin}
+.tour-dots i{width:1.8vmin;height:1.8vmin;border-radius:50%;background:var(--navy3)}
+.tour-dots i.on{background:var(--yellow)}
+.toast{position:fixed;left:50%;top:1vh;transform:translate(-50%,-20px);z-index:7;padding:.35em 1em;border-radius:999px;background:var(--yellow);color:var(--navy);font-size:2.8vmin;font-weight:700;box-shadow:0 1vmin 3vmin #0007;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:var(--pink);color:var(--cream)}

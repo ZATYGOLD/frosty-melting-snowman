@@ -1,0 +1,45 @@
+@media (max-width:700px){
+  header{flex-wrap:wrap;gap:6px;padding:6px 10px}
+  .brand{font-size:15px}
+  .label{font-size:12px;padding:3px 10px}
+  .tool{font-size:12px;min-height:30px;padding:3px 9px;white-space:nowrap}
+  #full{display:none}
+  main{padding:0 10px}
+  .split{grid-template-columns:1fr;height:auto}
+  .art{max-height:26vh;height:26vh}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .play{grid-template-columns:1fr;height:auto;gap:10px;padding:4px 0 0}
+  .left{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"art bubble" "art lives" "art stats";align-items:center;justify-items:center;gap:6px 12px;height:auto}
+  .left .art{grid-area:art;height:17vh;max-height:17vh}
+  .left .bubble{grid-area:bubble;font-size:13px;min-height:0;padding:6px 10px;max-width:100%}
+  .left .bubble::after{display:none}
+  .lives{grid-area:lives;gap:6px}
+  .lives i{width:12px;height:12px}
+  .stats{grid-area:stats}
+  .stat{font-size:15px;padding:3px 10px}
+  .stat b{font-size:18px}
+  .right{gap:10px}
+  .status-row{min-height:0;gap:8px}
+  .status{font-size:15px}
+  .clue-icon{font-size:26px;border-radius:10px}
+  .board{gap:6px 12px;padding:8px;border-radius:14px;border-width:3px}
+  .word{gap:3px}
+  .tile{width:clamp(18px,7vw,30px);height:clamp(26px,9.5vw,40px);font-size:clamp(15px,6vw,24px);border-radius:6px}
+  .pick-title{font-size:11px}
+  .pick-list{gap:5px}
+  .pick-card{font-size:11px;padding:3px 8px;border-width:1.5px}
+  .tips{font-size:12px;min-height:30px;gap:6px}
+  .tips.off{display:none}
+  .tip{font-size:14px;height:28px;min-width:28px}
+  .keys{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+  .key{height:36px;font-size:17px;border-radius:9px}
+  .key small{font-size:9px}
+  .actions{position:sticky;bottom:0;z-index:3;gap:6px;min-height:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--navy) 30%)}
+  .actions .btn{font-size:13px;border-radius:14px;padding:.5em .2em;white-space:nowrap;letter-spacing:-.01em}
+  .actions .btn .zh{font-size:11px;margin-top:.15em}
+}
+@media (max-width:380px){
+  .actions .btn{font-size:11.5px}
+  .tool{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
