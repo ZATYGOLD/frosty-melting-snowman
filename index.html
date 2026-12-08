@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>融化的雪人 Melting Snowman</title>
+<title>Melting Snowman</title>
 <style>
 /*
-VOICE: a cheerful classroom puzzle show the whole class plays together on a winter night
-IDEA: a letter board where the class saves Frosty from the sun, one student at a time
-PICTURE: a big melting Frosty beside a tile board; a wheel of seat numbers picks who guesses
-COLOUR and TYPE: navy night, cream tiles, pink / yellow / teal accents; Traditional Chinese first, English second
-LAYOUT: thin header, Frosty on the left, board + word bank + keyboard on the right; fits short screens and scrolls if needed
+VOICE: a cheerful TV puzzle show the whole class plays together on a winter night
+IDEA: a Wheel of Fortune board where the class saves Frosty from the sun
+PICTURE: a big melting Frosty beside a tile board; a snowball wheel spins in front for each letter
+COLOUR and TYPE: navy night, cream tiles, pink / yellow / teal accents; Trebuchet MS
+LAYOUT: thin header, a big Frosty with lives and snowflakes on the left, the board and keyboard on the right
 */
 :root{--navy:#1E1B2E;--navy2:#2B2740;--navy3:#3A3555;--cream:#FBF7F0;--pink:#E8467C;--yellow:#F2C14E;--teal:#5BC0BE;--orange:#F28C4E;--soft:#CFC8E8;--font:'Trebuchet MS',Verdana,'PingFang TC','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC',sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3A3560 0%,var(--navy) 62%);color:var(--cream);font-family:var(--font);overflow-x:hidden;overflow-y:auto}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3A3560 0%,var(--navy) 62%);color:var(--cream);font-family:var(--font);overflow:hidden}
 button{font-family:inherit;cursor:pointer}
 button:focus-visible{outline:4px solid var(--yellow);outline-offset:4px}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.app{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-rows:auto 1fr;padding-bottom:2vh}
+.app{position:relative;z-index:1;height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);padding-bottom:2vh}
 
 header{display:flex;align-items:center;gap:10px;padding:8px 20px}
 .brand{font-weight:700;font-size:clamp(16px,2.2vmin,24px);color:var(--yellow);margin:0}
@@ -30,7 +30,7 @@ header{display:flex;align-items:center;gap:10px;padding:8px 20px}
 .tool[hidden]{display:none}
 
 main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
-.view{width:100%;max-width:1500px;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;animation:enter .35s ease-out}
+.view{width:100%;max-width:1500px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;animation:enter .35s ease-out}
 @keyframes enter{from{opacity:0;transform:translateY(12px)}}
 
 .title{font-size:8.5vmin;line-height:1.02;margin:0;font-weight:700;text-wrap:balance}
@@ -111,8 +111,8 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 .step p{font-size:2.1vmin;margin:.6vmin 0 0;line-height:1.15}
 .step b{color:var(--yellow)}
 
-.play{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:3vw;width:100%;min-height:100%;align-items:center;padding:2vmin 0}
-.left{display:flex;flex-direction:column;align-items:center;gap:1.6vmin;justify-content:center;min-height:0}
+.play{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:3vw;width:100%;height:100%;align-items:center;padding:2vmin 0}
+.left{display:flex;flex-direction:column;align-items:center;gap:1.6vmin;height:100%;justify-content:center;min-height:0}
 .left .art{max-height:56vh;height:56vh}
 .left .frosty{overflow:hidden}
 .lives{display:flex;gap:1.2vmin;margin:0;align-items:center}
@@ -120,7 +120,7 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 .lives i{width:2.4vmin;height:2.4vmin;border-radius:50%;background:var(--teal);transition:background .3s,transform .3s}
 .lives i.used{background:var(--navy3);transform:scale(.7)}
 .right{display:flex;flex-direction:column;align-items:center;gap:1.8vmin;width:100%;max-width:980px;justify-self:center}
-.status{font-size:4.4vmin;font-weight:700;margin:0;line-height:1.15;text-align:center;min-height:1.2em}
+.status{font-size:3.4vmin;font-weight:700;margin:0;line-height:1.15;text-align:center;min-height:1.2em}
 .status b{color:var(--yellow)}
 .status.win{color:var(--teal)}
 .status.lose{color:var(--pink)}
@@ -133,15 +133,11 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 .tile.missed{color:var(--pink)}
 .pick-wrap{width:100%;display:flex;flex-direction:column;gap:.8vmin}
 .pick-title{margin:0;font-size:2vmin;font-weight:700;color:var(--soft);text-align:center}
-.pick-list{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2vmin;width:100%}
-.pick-card{display:inline-flex;align-items:center;gap:1vmin;padding:.6vmin 2vmin .6vmin 1.2vmin;border-radius:18px;background:var(--navy2);border:2px solid var(--navy3);font-size:2.4vmin;font-weight:700;letter-spacing:.06em;text-align:center;transition:opacity .5s,transform .5s,border-color .3s,background .3s}
-.pc-icon{font-size:4.2vmin;line-height:1}
-.pc-text{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
-.pc-text b{font-size:2.8vmin;letter-spacing:.05em}
-.pc-text small{font-size:2vmin;font-weight:700;color:var(--soft);letter-spacing:0}
+.pick-list{display:flex;flex-wrap:wrap;justify-content:center;gap:1vmin;width:100%}
+.pick-card{padding:.7vmin 1.8vmin;border-radius:999px;background:var(--navy2);border:2px solid var(--navy3);font-size:2.4vmin;font-weight:700;letter-spacing:.06em;text-align:center;transition:opacity .5s,transform .5s,border-color .3s,background .3s}
 .pick-card.out{opacity:.2;text-decoration:line-through;transform:scale(.96)}
 .pick-card.only{border-color:var(--yellow);background:#3A3420;box-shadow:0 0 0 3px rgba(242,193,78,.25)}
-.pick-card.found{border-color:var(--teal);background:#1F4A48;opacity:1;text-decoration:none;transform:none}
+.pick-card.right{border-color:var(--teal);background:#1F4A48;opacity:1;text-decoration:none;transform:none}
 .tips{display:flex;align-items:center;justify-content:center;gap:1vmin;min-height:5vmin;font-size:2.2vmin;font-weight:700;color:var(--soft)}
 .tips.off{visibility:hidden}
 .tip{min-width:5vmin;height:4.6vmin;border-radius:10px;border:2px dashed var(--yellow);background:transparent;color:var(--yellow);font-size:2.6vmin;font-weight:700}
@@ -157,10 +153,25 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 .right>#extra{width:100%;display:flex;justify-content:center}
 .right>#extra:empty{display:none}
 .status-row{display:flex;align-items:center;justify-content:center;gap:2vmin;min-height:9vmin;width:100%}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vmin;width:100%;max-width:860px;min-height:8vmin;align-items:stretch}
+.actions:empty{visibility:hidden}
+.actions:has(> :only-child){display:flex;justify-content:center}
+.actions .btn{width:100%;font-size:clamp(14px,2.3vmin,25px);padding:.6em .5em;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em}
+.actions:has(> :only-child) .btn{width:auto;min-width:32%;padding:.6em 1.6em}
+.actions .btn .zh{margin-top:.25em}
 .clue-icon{font-size:6.4vmin;line-height:1;padding:.6vmin;border-radius:16px;background:var(--navy2);border:2px solid var(--navy3)}
+.btn.letter{background:#A99BF5;color:var(--navy);box-shadow:0 .14em 0 #6E5FC0}
 .stars{font-size:6.4vmin;line-height:1;letter-spacing:.1em}
 .stars .off{filter:grayscale(1);opacity:.25}
 
+.wheel-wrap{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(14,12,24,.72);opacity:0;pointer-events:none;transition:opacity .25s}
+.wheel-wrap.on{opacity:1;pointer-events:auto}
+.wheel-box{position:relative;width:min(74vmin,720px);aspect-ratio:1}
+.wheel-box svg{width:100%;height:100%}
+#wheel-rot{transform-origin:200px 200px;transition:transform 4.2s cubic-bezier(.12,.62,.16,1)}
+.pointer{position:absolute;left:50%;top:-1vmin;transform:translateX(-50%);width:0;height:0;border-left:3.4vmin solid transparent;border-right:3.4vmin solid transparent;border-top:6vmin solid var(--cream);filter:drop-shadow(0 .6vmin .6vmin #0008);z-index:2}
+.wheel-result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;padding:.35em 1em;border-radius:48px;text-align:center;line-height:1.05;background:var(--cream);color:var(--navy);font-size:5.6vmin;font-weight:700;white-space:nowrap;box-shadow:0 1vmin 4vmin #000a;transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+.wheel-result.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
 .zh{display:block;font-size:.6em;font-weight:700;color:var(--soft);margin-top:.35em;line-height:1.3}
 .btn .zh{font-size:.5em;color:inherit;opacity:.85;margin-top:.3em}
@@ -213,60 +224,6 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
   .keys{grid-template-columns:repeat(7,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.zh-main{display:block;line-height:1.2}
-.en-sub{display:block;font-size:.55em;font-weight:700;color:var(--soft);margin-top:.2em;line-height:1.2}
-.btn .en-sub{color:inherit;opacity:.8}
-.status .en-sub{font-size:.52em}
-.title-en{display:block;font-size:.36em;color:var(--soft);margin-top:.25em}
-.round-tag{text-align:center}
-.step .zh-main{font-size:2.8vmin;font-weight:700}
-.field-label{width:auto;min-width:18vmin}
-.field-label .zh-main{font-size:3.2vmin}
-.stepper{display:flex;align-items:center;gap:1.2vmin}
-.stepper output{font-size:4.4vmin;font-weight:700;min-width:3ch;text-align:center}
-.actions{display:flex;justify-content:center;align-items:stretch;gap:1.4vmin;width:100%;min-height:9vmin}
-.actions .btn{min-width:34%;border-radius:18px;padding:.5em 1.6em;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.actions .btn .zh-main{font-size:1.15em}
-.student{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.6vmin 1.8vmin;border-radius:16px;background:var(--yellow);color:var(--navy);font-weight:700;line-height:1}
-.student b{font-size:5.4vmin}
-.student small{font-size:1.9vmin}
-.student[hidden]{display:none}
-.pick-title .zh-main{font-size:2.6vmin;color:var(--cream)}
-.pick-title .en-sub{font-size:1.7vmin}
-.tips-label{text-align:right}
-.tips-label .zh-main{font-size:2.8vmin;color:var(--yellow)}
-.tips-label .en-sub{font-size:1.6vmin}
-.bubble{font-size:3.4vmin}
-.bubble .en-sub{color:#5A5470;font-size:.6em}
-.toast{font-size:3.4vmin;text-align:center}
-.toast .en-sub{color:inherit;opacity:.75}
-.tour-title{font-size:5vmin;font-weight:700;margin:0;color:var(--yellow)}
-.tour-en{display:block;font-size:.5em;color:var(--soft);font-weight:700;margin-top:.2em}
-.tour-text{font-size:3.6vmin;margin:0;line-height:1.5}
-.tour-text b{color:var(--teal)}
-.result-meta .zh-main{font-size:3.4vmin}
-.record-new .zh-main{font-size:5vmin}
-.picker{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(14,12,24,.75);opacity:0;pointer-events:none;transition:opacity .25s}
-.picker.on{opacity:1;pointer-events:auto}
-.picker-card{display:flex;flex-direction:column;align-items:center;gap:1.4vmin;text-align:center}
-.picker-label{margin:0}
-.picker-label .zh-main{font-size:5vmin;font-weight:700}
-.wheel-box{position:relative;width:min(76vmin,720px);aspect-ratio:1}
-.wheel-box svg{width:100%;height:100%;overflow:visible}
-#wheel-rot{transform-origin:200px 200px}
-.wheel-box .pointer{position:absolute;left:50%;top:-1.2vmin;transform:translateX(-50%);border-left:3.4vmin solid transparent;border-right:3.4vmin solid transparent;border-top:6vmin solid var(--cream);filter:drop-shadow(0 .6vmin .6vmin #0008);z-index:2}
-.wheel-result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;padding:.3em 1.1em .4em;border-radius:48px;text-align:center;line-height:1.05;background:var(--cream);color:var(--navy);white-space:nowrap;box-shadow:0 1vmin 4vmin #000a;transition:opacity .25s,transform .35s cubic-bezier(.2,1.6,.4,1)}
-.wheel-result.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.wheel-result .zh-main{font-size:9vmin;font-weight:700}
-.wheel-result .en-sub{color:#5A5470;font-size:3.4vmin}
-.picker-hint{margin:0;min-height:1.4em}
-.picker-hint .zh-main{font-size:3.2vmin;color:var(--soft)}
-@media (max-width:900px){
-  .play,.split{grid-template-columns:1fr;min-height:0}
-  .left .art{height:30vh;max-height:30vh}
-  .bubble{min-height:0}
-}
-
 </style>
 </head>
 <body>
@@ -274,20 +231,18 @@ main{display:flex;justify-content:center;padding:0 2.4vw;min-height:0}
 <div id="confetti" aria-hidden="true"></div>
 <div id="flash" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="picker" id="picker" aria-live="assertive"><div class="picker-card">
-  <p class="picker-label"><span class="zh-main">🎡 選學生</span><span class="en-sub">Picking a student</span></p>
-  <div class="wheel-box"><div class="pointer"></div><svg viewBox="0 0 400 400" aria-hidden="true"><g id="wheel-rot"></g><circle cx="200" cy="200" r="30" fill="#1E1B2E" stroke="#FBF7F0" stroke-width="6"/><text x="200" y="211" text-anchor="middle" font-size="30">☃️</text></svg><div class="wheel-result" id="wheel-result"></div></div>
-  <p class="picker-hint" id="picker-hint">&nbsp;</p>
-</div></div>
+<div class="wheel-wrap" id="wheel" aria-hidden="true">
+  <div class="wheel-box"><div class="pointer"></div><svg viewBox="0 0 400 400"><g id="wheel-rot"></g><circle cx="200" cy="200" r="34" fill="#1E1B2E" stroke="#FBF7F0" stroke-width="6"/><text x="200" y="212" text-anchor="middle" font-size="34">❄️</text></svg><div class="wheel-result" id="wheel-result"></div></div>
+</div>
 <div class="tour" id="tour" role="dialog" aria-modal="true" aria-label="How to play"><div class="tour-card" id="tour-card"></div></div>
 <div class="app">
   <header>
-    <p class="brand">☃️ 融化的雪人 Melting Snowman</p>
+    <p class="brand">☃️ Melting Snowman</p>
     <span class="label" id="label"></span>
-    <button class="tool" id="howto" type="button">❓ 玩法 How to play</button>
-    <button class="tool" id="finish" type="button">🏆 結束 End</button>
-    <button class="tool" id="mute" type="button">🔊 聲音 Sound</button>
-    <button class="tool" id="full" type="button">⛶ 全螢幕</button>
+    <button class="tool" id="howto" type="button">❓ 玩法</button>
+    <button class="tool" id="finish" type="button">🏆 End game</button>
+    <button class="tool" id="mute" type="button">🔊 Sound</button>
+    <button class="tool" id="full" type="button">Full screen</button>
   </header>
   <main id="stage" aria-live="polite"></main>
 </div>
@@ -308,6 +263,7 @@ const PHRASES = [
   {text:'SNOW IS WHITE',        icon:'❄️'},
   {text:'A HAPPY SNOWMAN',      icon:'😄'}
 ];
+const WHEEL = [{v:1}, {v:2}, {v:3}, {v:1}, {v:2}, {v:3}, {v:'sun'}];
 const PARTS = [
   {key:'nose',   at:1, from:[110,92],  to:[152,301,160]},
   {key:'button', at:2, from:[110,166], to:[70,303,0]},
@@ -329,54 +285,62 @@ const MELT_LINES = [null,
   ['It’s hot!', '好熱！'], ['Oh no!', '糟糕！'], ['Help me!', '救救我！'],
   ['Hurry, class!', '快一點！'], ['I’m melting!', '我快融化了！'], ['Nooo!', '不～！']];
 const CHEER_LINES = [['Yes!', '好耶！'], ['Great job!', '做得好！'], ['Thank you!', '謝謝你們！'], ['So cool!', '好涼快！'], ['You did it!', '你們好棒！']];
+const SLOT_COLORS = {1:'#5BC0BE', 2:'#E8467C', 3:'#F2C14E', 5:'#F28C4E', free:'#FBF7F0', freeC:'#CFEDEC', sun:'#1E1B2E', gift:'#A99BF5'};
 const TOUR = [
-  {icon:'☃️', zh:'全班一起合作！', en:'Work together!', text:'在 Frosty <b>融化</b>之前，猜出句子！'},
-  {icon:'🎡', zh:'轉轉盤選同學', en:'Spin to pick a student', text:'老師按「<b>選學生</b>」，轉盤會停在一個<b>座號</b>。選過的號碼會變灰色，大家都會輪到！'},
-  {icon:'🔤', zh:'說一個字母', en:'Say a letter', text:'被選到的同學說一個字母（A–Z）。<br>答對：字母會出現！答錯：Frosty 會<b>融化</b>一點。'},
-  {icon:'🤔', zh:'看提示', en:'Use the hints', text:'看<b>圖片</b>和下面的<b>單字</b>，放不進去的單字會變灰色。<br>💡 三個提示字母裡，<b>有兩個是對的</b>！'},
-  {icon:'⭐', zh:'救回 Frosty', en:'Save Frosty', text:'救回 Frosty 就能得到<b>星星</b>！<br>最後還有<b>加分回合</b>，打破全班紀錄吧！'}
+  {icon:'☃️', en:'Work together!',      zh:'全班一起合作！猜出句子，在 Frosty <b>融化</b>之前救救他！'},
+  {icon:'🎡', en:'1. Spin the wheel',   zh:'按「<b>轉轉盤</b>」。轉盤決定每個字母可以得到幾片雪花 ❄️。'},
+  {icon:'🔤', en:'2. Say a consonant',  zh:'說出一個<b>子音</b>（不是 A E I O U）。<br>答對：字母每出現一次，就得到雪花！<br>答錯：Frosty 會融化一點。'},
+  {icon:'🤔', en:'Which words?',        zh:'看下面的<b>單字</b>。放不進去的單字會<b>變灰色</b>，找到的單字會<b>變綠色</b>！<br>不知道說什麼？看 💡 提示：<b>三個字母裡有兩個是對的</b>！'},
+  {icon:'🅰️', en:'3. Buy letters',     zh:'母音 A E I O U：按綠色「<b>買母音</b>」，花 <b>2 片雪花</b>。<br>子音：按紫色「<b>買子音</b>」，花 <b>3 片雪花</b>。'},
+  {icon:'☀️', en:'Watch out for the Sun!', zh:'轉盤上有 <b>❄️1</b>、<b>❄️2</b>、<b>❄️3</b> 和 <b>☀️ SUN</b>。<br>轉到太陽：Frosty 會融化！'},
+  {icon:'⭐', en:'Save Frosty, get stars', zh:'救回 Frosty 就能得到 <b>1–3 顆星星</b>。<br>最後還有<b>加分回合</b>，打破全班紀錄吧！'}
 ];
-const RULES = {tileStep:.45, lives:5, bonusSeconds:15, bonusGiven:'RSTLNE', bonusPicks:4, bonusStars:3, classMin:5, classMax:40, pickSpin:4300, pickHold:2200};
+const RULES = {tileStep:.45, lives:5, vowelPrice:2, consonantPrice:3, bonusSeconds:15, bonusGiven:'RSTLNE', bonusConsonants:3, bonusVowels:1, bonusStars:3};
+const VOWELS = 'AEIOU';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const TIP_ORDER = 'ETAOINSRHLDCUMWFGYPBVKJXQZ';
-const CLASS_KEY = 'frosty-melting-snowman-class-size';
 
-const state = {view:'setup', count:5, classSize:30, order:[], bonusIndex:0, round:0, guessed:new Set(), fresh:new Set(), melt:0,
-  stars:[], bonusStar:0, phase:'pick', student:null, deck:[], words:[], timer:null, timeLeft:0, picks:[], muted:false, newRecord:false, record:0};
+const state = {view:'setup', count:5, order:[], bonusIndex:0, round:0, guessed:new Set(), fresh:new Set(), melt:0, bank:0,
+  stars:[], bonusStar:0, phase:'spin', value:0, freeVowelNote:false, rotation:0, timer:null, timeLeft:0,
+  picks:[], muted:false, newRecord:false, record:0};
 
 const $ = s => document.querySelector(s);
 const stage = $('#stage');
-const bi = (zh, en) => `<span class="zh-main">${zh}</span><span class="en-sub">${en}</span>`;
+const isVowel = l => VOWELS.includes(l);
 const phrase = () => PHRASES[state.view==='bonus' ? state.bonusIndex : state.order[state.round]];
 const letters = () => [...new Set(phrase().text.replace(/ /g,''))];
 const hidden = () => letters().filter(l=>!state.guessed.has(l));
-
-const WORD_INFO = {
-  MAGIC:['✨','魔法'], HAT:['🎩','帽子'], FROSTY:['☃️','雪人 Frosty'], IS:['🟰','是'], ALIVE:['💓','活的'], THE:['👉','這個'],
-  SUN:['☀️','太陽'], HOT:['🔥','熱'], CAN:['💪','會'], DANCE:['🕺','跳舞'], IT:['👆','它'], SO:['‼️','很'], COLD:['🥶','冷'],
-  KIDS:['🧒','小孩'], PLAY:['🤸','玩'], IN:['📥','在…裡'], SNOW:['❄️','雪'], BIG:['🐘','大的'], SNOWMAN:['⛄','雪人'],
-  HE:['👦','他'], HAS:['✋','有'], BROOM:['🧹','掃把'], PLEASE:['🙏','請'], DO:['✅','做'], NOT:['🚫','不'], MELT:['💧','融化'],
-  BYE:['👋','再見'], WHITE:['⚪','白色'], HAPPY:['😄','快樂'],
-  RED:['🔴','紅色'], SAD:['😢','難過'], FUN:['🎉','好玩'], RUN:['🏃','跑'], ICE:['🧊','冰'], DOG:['🐶','狗'], CAT:['🐱','貓'],
-  NOSE:['👃','鼻子'], EYES:['👀','眼睛'], JUMP:['🦘','跳'], SING:['🎤','唱歌'], SONG:['🎵','歌'], TREE:['🌲','樹'], STAR:['⭐','星星'],
-  BLUE:['🔵','藍色'], MOON:['🌙','月亮'], CAKE:['🎂','蛋糕'], BALL:['⚽','球'], BOOK:['📖','書'], GOOD:['👍','好'], STOP:['🛑','停'],
-  FAST:['⚡','快'], SLOW:['🐢','慢'], HELP:['🆘','幫忙'], SCARF:['🧣','圍巾'], SMALL:['🐭','小的'], NIGHT:['🌃','晚上'],
-  HELLO:['😊','你好'], FUNNY:['🤣','好笑'], CANDY:['🍬','糖果'], WINTER:['🌨️','冬天'], FRIEND:['🤝','朋友'], CHILDREN:['👧','孩子們'],
-  SHE:['👧','她'], WE:['👫','我們'], ARE:['🟰','是'], ON:['🔛','在…上'], TO:['➡️','到'], NO:['❌','不'], GO:['🚶','去'], UP:['⬆️','上'],
-  MY:['🙋','我的'], SEE:['👁️','看'], DAY:['🌞','白天'], FISH:['🐟','魚'], BIRD:['🐦','鳥'], RAIN:['🌧️','雨']
-};
-const ALL_WORDS = Object.keys(WORD_INFO).filter(w=>w.length>1);
-const WORD_BANK = {real:2, fake:1};
+const consonantsLeft = () => hidden().filter(l=>!isVowel(l));
+const vowelsLeftToGuess = () => [...VOWELS].some(v=>!state.guessed.has(v));
+const EXTRA_WORDS = ['HE','SHE','IT','WE','IS','ARE','IN','ON','AT','TO','NO','SO','DO','GO','UP','MY','ME','THE','CAN','HAS','SEE','YOU','BYE','RED','BIG','HOT','SAD','FUN','RUN','ICE','DAY','SUN','HAT','DOG','CAT',
+  'COLD','SNOW','NOSE','EYES','COAL','PIPE','PLAY','JUMP','SING','SONG','KIDS','TREE','STAR','BLUE','MOON','CAKE','BALL','BOOK','GOOD','MELT','TOWN','STOP','FAST','SLOW','HELP',
+  'SCARF','HAPPY','WHITE','SMALL','NIGHT','HELLO','DANCE','MAGIC','BROOM','FUNNY','SUNNY','CANDY',
+  'WINTER','FROSTY','ALIVE','PLEASE','FRIEND','SNOWMAN','CHILDREN'];
+const ALL_WORDS = [...new Set([...PHRASES.flatMap(p=>p.text.split(' ')), ...EXTRA_WORDS])].filter(w=>w.length>1);
+const WORD_BANK_SIZE = 12;
 const makeWords = correct => {
-  const words = [...new Set(PHRASES[correct].text.split(' '))].filter(w=>w.length>1);
-  const real = shuffle(words).sort((x,y)=>y.length-x.length).slice(0, WORD_BANK.real);
-  const lengths = new Set(real.map(w=>w.length));
-  const pool = shuffle(ALL_WORDS.filter(w=>!words.includes(w))).sort((x,y)=>lengths.has(y.length)-lengths.has(x.length));
-  return shuffle([...real, ...pool.slice(0, WORD_BANK.fake)]);
+  const real = [...new Set(PHRASES[correct].text.split(' '))].filter(w=>w.length>1);
+  const pool = shuffle(ALL_WORDS.filter(w=>!real.includes(w))), fake = [];
+  real.forEach(w=>{ const i = pool.findIndex(x=>x.length===w.length); if(i>=0) fake.push(pool.splice(i,1)[0]); });
+  const lengths = new Set(PHRASES[correct].text.split(' ').map(w=>w.length));
+  pool.sort((x,y)=>lengths.has(y.length) - lengths.has(x.length));
+  while(real.length + fake.length < WORD_BANK_SIZE && pool.length) fake.push(pool.shift());
+  return shuffle([...real, ...fake]);
 };
 const phraseWords = () => phrase().text.split(' ');
 const fitsWord = w => phraseWords().some(p => p.length===w.length && [...p].every((c,i)=> state.guessed.has(c) ? w[i]===c : !state.guessed.has(w[i])));
 const foundWord = w => phraseWords().includes(w) && [...w].every(c=>state.guessed.has(c));
+const LETTER_ORDER = {consonant:'TNSRHLDCMWYFGPBVKJXQZ', vowel:'EAOIU'};
+const wheelLayout = slots => {
+  const n = slots.length, ok = a => a.every((s,i)=>s.v!==a[(i+1)%n].v);
+  let order = shuffle(slots);
+  for(let tries=0; tries<3000 && !ok(order); tries++) order = shuffle(slots);
+  return order;
+};
+const wheelSlots = () => {
+  const slots = WHEEL.map(s=>({...s}));
+  if(state.view==='play' && !vowelsLeftToGuess()) slots.forEach(s=>{ if(s.v==='free') s.v = 'gift'; });
+  return slots;
+};
 const totalStars = () => state.stars.reduce((a,b)=>a+b,0) + state.bonusStar;
 const recordKey = () => `frosty-melting-snowman-record-${state.count}`;
 
@@ -416,46 +380,6 @@ const btn = (text, action, {primary=false, kind='', disabled=false}={}) => `<but
 const choices = (key, values) => `<div class="choices">${values.map(n=>`<button class="choice${n===state[key]?' on':''}" type="button" data-action="${key}" data-n="${n}">${n}</button>`).join('')}</div>`;
 const steps = list => `<div class="steps">${list.map(([icon,text])=>`<div class="step"><span class="step-icon">${icon}</span><p>${text}</p></div>`).join('')}</div>`;
 const starRow = (n, max=3) => `<span class="stars">${Array.from({length:max},(_,i)=>`<span class="${i<n?'':'off'}">⭐</span>`).join('')}</span>`;
-state.classSize = store.get(CLASS_KEY) || 30;
-
-const say = (() => {
-  let timer = null;
-  return ([en, zh], sad=false, ms=2800) => {
-    const el = $('#bubble');
-    if(!el) return;
-    el.innerHTML = bi(zh, en);
-    el.classList.toggle('sad', sad);
-    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-    clearTimeout(timer);
-    timer = setTimeout(()=>el.classList.remove('on'), ms);
-  };
-})();
-
-function cheer(){
-  const svg = stage.querySelector('.frosty');
-  if(!svg) return;
-  setMood('joy', svg);
-  say(CHEER_LINES[Math.floor(Math.random()*CHEER_LINES.length)]);
-  clearTimeout(state.cheerTimer);
-  state.cheerTimer = setTimeout(()=>{ if(state.phase!=='won') setMood(moodFor(state.melt)); }, 2200);
-}
-
-const toast = (() => {
-  const el = $('#toast'), queue = [];
-  let busy = false;
-  const next = () => {
-    if(!queue.length){ busy = false; return; }
-    busy = true;
-    const [zh, en, bad] = queue.shift();
-    el.innerHTML = bi(zh, en);
-    el.classList.toggle('bad', bad);
-    el.classList.add('on');
-    setTimeout(()=>{ el.classList.remove('on'); setTimeout(next, 300); }, 2600);
-  };
-  const show = (zh, en, bad=false) => { queue.push([zh, en, bad]); if(!busy) next(); };
-  show.clear = () => { queue.length = 0; };
-  return show;
-})();
 
 const INK = 'stroke="#1E1B2E" stroke-width="3" stroke-linecap="round" fill="none"';
 const SWEAT = (x,y) => `<path d="M${x} ${y} q-5 8 0 11 q5 -3 0 -11z" fill="#9FC3E3"/>`;
@@ -551,6 +475,45 @@ function setMood(mood, svg=stage.querySelector('.frosty')){
   svg.querySelector('.face').innerHTML = FACES[mood];
 }
 
+const say = (() => {
+  let timer = null;
+  return ([en, zh], sad=false, ms=2600) => {
+    const el = $('#bubble');
+    if(!el) return;
+    el.innerHTML = `${en}<span class="zh">${zh}</span>`;
+    el.classList.toggle('sad', sad);
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    clearTimeout(timer);
+    timer = setTimeout(()=>el.classList.remove('on'), ms);
+  };
+})();
+
+function cheer(){
+  const svg = stage.querySelector('.frosty');
+  if(!svg) return;
+  setMood('joy', svg);
+  say(CHEER_LINES[Math.floor(Math.random()*CHEER_LINES.length)]);
+  clearTimeout(state.cheerTimer);
+  state.cheerTimer = setTimeout(()=>{ if(!['won'].includes(state.phase)) setMood(moodFor(state.melt)); }, 2200);
+}
+
+const toast = (() => {
+  const el = $('#toast'), queue = [];
+  let busy = false;
+  const next = () => {
+    if(!queue.length){ busy = false; return; }
+    busy = true;
+    const [msg, bad] = queue.shift();
+    el.textContent = msg;
+    el.classList.toggle('bad', bad);
+    el.classList.add('on');
+    setTimeout(()=>{ el.classList.remove('on'); setTimeout(next, 300); }, 2600);
+  };
+  const show = (msg, bad=false) => { queue.push([msg, bad]); if(!busy) next(); };
+  show.clear = () => { queue.length = 0; };
+  return show;
+})();
+
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const box = $('#confetti'), colors = ['#E8467C','#F2C14E','#5BC0BE','#FBF7F0','#F28C4E'];
@@ -558,48 +521,42 @@ function confetti(){
   setTimeout(()=>{ box.innerHTML = ''; }, 7000);
 }
 
-const picker = (() => {
-  const wrap = $('#picker'), rot = $('#wheel-rot'), result = $('#wheel-result'), hint = $('#picker-hint');
-  const COLORS = ['#E8467C','#F2C14E','#5BC0BE','#F28C4E'], DONE_COLOR = '#3A3555';
+const wheel = (() => {
+  const wrap = $('#wheel'), rot = $('#wheel-rot'), result = $('#wheel-result');
+  const seg = 360 / WHEEL.length;
+  const label = s => ({free:'FREE VOWEL', freeC:'FREE LETTER', sun:'☀️ SUN', gift:'❄️ +1 FREE'})[s.v] || `❄️ ${s.v}`;
+  const zhLabel = s => ({free:'免費母音', freeC:'免費子音', sun:'太陽！Frosty 會融化', gift:'送你 1 片雪花'})[s.v] || `每個字母 ${s.v} 片雪花`;
   const point = (a, r) => [200 + r*Math.sin(a*Math.PI/180), 200 - r*Math.cos(a*Math.PI/180)];
-  const refill = () => shuffle(Array.from({length:state.classSize},(_,i)=>i+1).filter(n=>n!==state.student));
-  const colorAt = (i, n) => (i===n-1 && i%COLORS.length===0) ? COLORS[2] : COLORS[i%COLORS.length];
-  let rotation = 0;
-  const draw = open => {
-    const n = state.classSize, seg = 360/n, size = Math.min(44, Math.max(15, 520/n));
-    rot.innerHTML = Array.from({length:n}, (_,i)=>{
-      const num = i+1, live = open.has(num), mid = i*seg + seg/2;
-      const [x1,y1] = point(i*seg, 190), [x2,y2] = point((i+1)*seg, 190);
-      return `<path d="M200 200 L${x1} ${y1} A190 190 0 0 1 ${x2} ${y2} Z" fill="${live?colorAt(i,n):DONE_COLOR}" stroke="#1E1B2E" stroke-width="${n>30?2:3}"/>
-        <text transform="rotate(${mid} 200 200)" x="200" y="${10+size*.95}" text-anchor="middle" font-family="Trebuchet MS, Verdana, sans-serif" font-weight="700" font-size="${size}" fill="${live?'#1E1B2E':'#8C86A6'}">${num}</text>`;
-    }).join('') + `<circle cx="200" cy="200" r="192" fill="none" stroke="#FBF7F0" stroke-width="6"/>`;
-  };
+  const draw = slots => { rot.innerHTML = slots.map((s,i)=>{
+    const [x1,y1] = point(i*seg, 190), [x2,y2] = point((i+1)*seg, 190), mid = i*seg + seg/2;
+    const dark = s.v==='sun', two = (a,b) => `${a}<tspan x="0" dy="17">${b}</tspan>`;
+    const text = ({free:two('FREE','VOWEL'), freeC:two('FREE','LETTER'), gift:two('FREE','❄️+1'), sun:two('☀️','SUN')})[s.v] || s.v;
+    const size = typeof s.v==='number' ? 44 : 17;
+    return `<path d="M200 200 L${x1} ${y1} A190 190 0 0 1 ${x2} ${y2} Z" fill="${SLOT_COLORS[s.v]}" stroke="#1E1B2E" stroke-width="4"/>
+      <g transform="rotate(${mid} 200 200) translate(200 ${typeof s.v==='number' ? 70 : 56})"><text x="0" y="0" text-anchor="middle" font-family="Trebuchet MS, Verdana, sans-serif" font-weight="700" font-size="${size}" fill="${dark?'#F2C14E':'#1E1B2E'}">${text}</text></g>`;
+  }).join('') + `<circle cx="200" cy="200" r="192" fill="none" stroke="#FBF7F0" stroke-width="6"/>`; };
+  draw(WHEEL);
   return {
-    get busy(){ return wrap.classList.contains('on'); },
+    label,
     spin(done){
-      if(!state.deck.length) state.deck = refill();
-      const pick = state.deck.pop(), seg = 360/state.classSize;
-      draw(new Set([...state.deck, pick]));
-      hint.innerHTML = state.deck.length+1 < state.classSize ? bi('灰色 = 已經選過','Grey = already picked') : '&nbsp;';
-      const centre = (pick-1)*seg + seg/2, jitter = (Math.random()-.5)*seg*.6;
-      const current = ((rotation % 360) + 360) % 360;
-      rotation += 5*360 + ((360 - centre - jitter) - current + 720) % 360;
+      const slots = wheelLayout(wheelSlots());
+      draw(slots);
+      const idx = Math.floor(Math.random()*slots.length), centre = idx*seg + seg/2;
+      const current = ((state.rotation % 360) + 360) % 360;
+      const delta = ((360 - centre) - current + 720) % 360;
+      state.rotation += 5*360 + delta;
       result.classList.remove('on');
-      rot.style.transition = 'none';
       wrap.classList.add('on');
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        rot.style.transition = `transform ${RULES.pickSpin-100}ms cubic-bezier(.12,.62,.16,1)`;
-        rot.style.transform = `rotate(${rotation}deg)`;
-      }));
+      requestAnimationFrame(()=>{ rot.style.transform = `rotate(${state.rotation}deg)`; });
       let wait = 60, elapsed = 0;
-      const tick = () => { if(elapsed > RULES.pickSpin-300) return; sound.click(); elapsed += wait; wait *= 1.12; setTimeout(tick, wait); };
+      const tick = () => { if(elapsed>4000) return; sound.click(); elapsed += wait; wait *= 1.12; setTimeout(tick, wait); };
       tick();
       setTimeout(()=>{
-        result.innerHTML = bi(`${pick} 號！`, `Number ${pick}!`);
+        const s = slots[idx];
+        result.innerHTML = `${label(s)}<span class="zh" style="text-align:center;color:#3A3555">${zhLabel(s)}</span>`;
         result.classList.add('on');
-        sound.win();
-        setTimeout(()=>{ wrap.classList.remove('on'); done(pick); }, RULES.pickHold);
-      }, RULES.pickSpin);
+        setTimeout(()=>{ wrap.classList.remove('on'); done(s); }, 2200);
+      }, 4300);
     }
   };
 })();
@@ -610,12 +567,10 @@ const tour = (() => {
   const draw = () => {
     const t = TOUR[i], last = i===TOUR.length-1;
     card.innerHTML = `<p class="tour-step">玩法說明 How to play · ${i+1} / ${TOUR.length}</p>
-      <span class="tour-icon">${t.icon}</span>
-      <p class="tour-title">${t.zh}<span class="tour-en">${t.en}</span></p>
-      <p class="tour-text">${t.text}</p>
+      <span class="tour-icon">${t.icon}</span><p class="tour-en">${t.en}</p><p class="tour-zh">${t.zh}</p>
       <div class="tour-dots">${TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
-      <div class="row">${i?`<button class="btn small ghost" type="button" data-tour="-1">${bi('◀ 上一步','Back')}</button>`:''}
-      <button class="btn${last?' gold':''}" type="button" data-tour="${last?'close':'1'}">${last?bi('開始玩！','Let’s play!'):bi('下一步 ▶','Next')}</button></div>`;
+      <div class="row">${i?`<button class="btn small ghost" type="button" data-tour="-1">◀ Back<span class="zh">上一步</span></button>`:''}
+      <button class="btn${last?' gold':''}" type="button" data-tour="${last?'close':'1'}">${last?'Let’s play!<span class="zh">開始玩！</span>':'Next ▶<span class="zh">下一步</span>'}</button></div>`;
   };
   card.addEventListener('click', e=>{
     const b = e.target.closest('[data-tour]');
@@ -636,51 +591,50 @@ const VIEWS = {
   setup: () => `<div class="split">
     <div class="art">${frosty('setup')}</div>
     <div class="panel">
-      <h1 class="title">融化的雪人<span class="title-en">Melting Snowman</span></h1>
-      <p class="sub">${bi('全班一起合作，救救 Frosty！','Work together. Save Frosty from the sun!')}</p>
-      ${steps([['🎡', bi('轉盤選同學','Spin to pick a student')], ['🔤', bi('說一個字母','Say a letter')], ['🤔', bi('看圖片和單字','Use the hints')], ['☀️', bi('答錯會融化','Wrong? Frosty melts!')]])}
-      <div class="field"><span class="field-label">${bi('題數','Phrases')}</span>${choices('count',[3,5,7])}</div>
-      <div class="field"><span class="field-label">${bi('全班人數','Class size')}</span>
-        <div class="stepper"><button class="choice" type="button" data-action="classDown" aria-label="Fewer students">−</button><output id="class-size">${state.classSize}</output><button class="choice" type="button" data-action="classUp" aria-label="More students">+</button></div></div>
-      <div class="row">${btn(bi('開始 ▶','Start'),'start',{primary:true})}${btn(bi('玩法說明','How to play'),'howto',{kind:'ghost'})}</div>
+      <h1 class="title">Melting<br>Snowman</h1>
+      <p class="sub" style="text-align:left">Work together. Save <b>Frosty</b> from the sun!<span class="zh">全班一起合作，救救 Frosty！</span></p>
+      ${steps([['🎡','<b>Spin</b> the wheel.<span class="zh">轉轉盤</span>'],['🔤','Say a <b>letter</b>. Get ❄️!<span class="zh">說出一個子音</span>'],['🅰️','<b>Buy</b> letters with ❄️<span class="zh">用雪花買字母</span>'],['☀️','Wrong? Frosty <b>melts</b>!<span class="zh">答錯 Frosty 會融化</span>']])}
+      <div class="field"><span class="field-label">Phrases<span class="zh">題數</span></span>${choices('count',[3,5,7])}</div>
+      <div class="row">${btn('Start ▶<span class="zh">開始</span>','start',{primary:true})}${btn('❓ How to play<span class="zh">玩法說明</span>','howto',{kind:'ghost'})}</div>
     </div></div>`,
 
   play: () => `<div class="play">
       <div class="left"><div class="bubble" id="bubble"></div><div class="art" id="art">${frosty('play')}</div><p class="lives" id="lives"></p><div class="stats" id="stats"></div></div>
       <div class="right">
-        <div class="status-row"><span class="clue-icon" id="clue" title="看圖提示 Picture clue"></span><p class="status" id="status"></p><span class="student" id="student" hidden></span></div>
+        <div class="status-row"><span class="clue-icon" id="clue" title="Picture clue 看圖提示"></span><p class="status" id="status"></p></div>
         <div id="extra"></div>
         <div class="board" id="board"></div>
-        <div class="pick-wrap"><p class="pick-title">${bi('可能出現的單字','Words that might be in the phrase')}</p><div class="pick-list" id="choices"></div></div>
+        <div class="pick-wrap"><p class="pick-title">Words that might be in the phrase · 可能出現的單字</p><div class="pick-list" id="choices"></div></div>
         <div class="tips" id="tips"></div>
-        <div class="keys" id="keys">${LETTERS.map(l=>`<button class="key" type="button" data-letter="${l}">${l}</button>`).join('')}</div>
+        <div class="keys" id="keys">${LETTERS.map(l=>`<button class="key${isVowel(l)?' vowel':''}" type="button" data-letter="${l}">${l}<small></small></button>`).join('')}</div>
         <div class="actions" id="actions"></div>
       </div>
     </div>`,
 
-  bonusIntro: () => `<p class="round-tag">${bi('加分回合！','Bonus Round!')}</p>
+  bonusIntro: () => `<p class="round-tag">Bonus Round!</p>
+    <h1 class="title" style="text-align:center">One last phrase</h1>
     <div class="bonus-letters">${RULES.bonusGiven.split('').map(l=>`<span>${l}</span>`).join('')}</div>
-    <p class="sub">${bi('這些字母免費！再選 4 個字母，然後 15 秒內說出句子！','These letters are free. Pick 4 more letters, then say the phrase in 15 seconds!')}</p>
-    ${btn(bi('開始加分回合 ▶','Start the Bonus'),'bonusStart',{primary:true})}`,
+    <p class="sub">These letters are <b>free</b>. Pick <b>3</b> more letters and <b>1</b> vowel.<br>Then you have <b>15 seconds</b> to say the phrase!<span class="zh">這些字母免費！再選 3 個子音和 1 個母音，然後 15 秒內說出句子！</span></p>
+    ${btn('Start the Bonus ▶<span class="zh">開始加分回合</span>','bonusStart',{primary:true})}`,
 
   results: () => {
     const max = state.count*3 + RULES.bonusStars;
-    return `<p class="round-tag">${bi('全班做得很好！','Great job, class!')}</p>
+    return `<p class="round-tag">Great job, class!<span class="zh" style="text-align:center">全班做得很好！</span></p>
       <div class="result-card">
         <span class="result-num">⭐ ${totalStars()} <small>/ ${max}</small></span>
-        <div class="result-meta">${bi(`全班紀錄：⭐ ${state.record}`, `Class record: ⭐ ${state.record}`)}</div>
-        ${state.newRecord ? `<p class="record-new">${bi('新的全班紀錄！','New class record!')}</p>` : ''}
+        <div class="result-meta"><span>Class record 全班紀錄: <b>⭐ ${state.record}</b></span></div>
+        ${state.newRecord ? '<p class="record-new">New class record!</p>' : ''}
       </div>
-      ${btn(bi('再玩一次','Play again'),'reset',{primary:true})}`;
+      ${btn('Play again','reset',{primary:true})}`;
   }
 };
 
 const LABELS = {
-  setup: () => '設定 Set up',
-  play: () => `第 ${state.round+1} / ${state.order.length} 題 · Phrase ${state.round+1} of ${state.order.length}`,
-  bonusIntro: () => '加分回合 Bonus',
-  bonus: () => '加分回合 Bonus',
-  results: () => '結果 Results'
+  setup: () => 'Set up',
+  play: () => `Phrase ${state.round+1} of ${state.order.length}`,
+  bonusIntro: () => 'Bonus Round',
+  bonus: () => 'Bonus Round',
+  results: () => 'Results'
 };
 
 function render(){
@@ -693,91 +647,132 @@ function render(){
   if(view==='play') update();
 }
 
-function renderBar(){
+function renderBar(bump=false){
   const el = $('#stats');
-  if(el) el.innerHTML = `<span class="stat stars-stat">⭐ <b>${totalStars()}</b></span>`;
+  if(!el) return;
+  el.innerHTML = `${state.view==='play' ? `<span class="stat bank${bump?' bump':''}">❄️ <b>${state.bank}</b></span>` : ''}<span class="stat stars-stat">⭐ <b>${totalStars()}</b></span>`;
+}
+
+function addBank(n){
+  state.bank = Math.max(0, state.bank + n);
+  renderBar(n>0);
+}
+
+function boardHTML(){
+  const done = ['won','lost','bonusDone'].includes(state.phase);
+  let k = 0;
+  return phrase().text.split(' ').map(w=>`<span class="word">${w.split('').map(l=>{
+    const shown = state.guessed.has(l), reveal = done && !shown, fresh = shown && state.fresh.has(l);
+    const cls = shown ? (fresh?' pop':'') : reveal ? ' missed' : ' hidden';
+    return `<span class="tile${cls}"${fresh?` style="animation-delay:${(k++)*RULES.tileStep}s"`:''}>${l}</span>`;
+  }).join('')}</span>`).join('');
 }
 
 function keyState(l){
   const used = state.guessed.has(l), inPhrase = phrase().text.includes(l);
-  if(state.view==='bonus' && state.picks.includes(l)) return {enabled:false, cls:'picked'};
+  if(state.view==='bonus'){
+    if(state.picks.includes(l)) return {enabled:false, cls:'picked'};
+    if(used) return {enabled:false, cls: inPhrase ? 'hit' : 'miss'};
+    if(state.phase!=='bonusPick') return {enabled:false};
+    const pickedV = state.picks.filter(isVowel).length, pickedC = state.picks.length - pickedV;
+    return {enabled: isVowel(l) ? pickedV<RULES.bonusVowels : pickedC<RULES.bonusConsonants};
+  }
   if(used) return {enabled:false, cls: inPhrase ? 'hit' : 'miss'};
-  if(state.view==='bonus') return {enabled: state.phase==='bonusPick' && state.picks.length<RULES.bonusPicks};
-  return {enabled: state.phase==='guess'};
+  if(isVowel(l)) return {enabled: state.phase==='free' || state.phase==='buy'};
+  return {enabled: ['pick','freeC','buyC'].includes(state.phase)};
 }
 
 function statusText(){
-  const n = state.student;
-  const [zh, en] = {
-    pick:      ['按「選學生」選一位同學！', 'Pick a student!'],
-    picking:   ['選學生中…', 'Picking a student…'],
-    guess:     [`${n} 號，說一個字母！`, `Number ${n}, say a letter!`],
-    wait:      ['看看結果…', 'Let’s see…'],
-    won:       ['你們救了 Frosty！', 'You saved Frosty!'],
-    lost:      ['糟糕！Frosty 融化了！', 'Oh no! Frosty melted!'],
-    bonusPick: [`選 4 個字母（${state.picks.length}/4）`, 'Pick 4 letters'],
-    bonusShow: ['準備好了嗎？顯示字母！', 'Ready? Show the letters!'],
-    bonusGo:   ['說出這個句子！', 'Say the phrase!'],
-    bonusDone: state.bonusStar ? ['太棒了！得到加分星星！', 'Amazing! Bonus stars!'] : ['時間到！答案在這裡。', 'Time’s up! Here it is.']
+  const v = state.value, onlyVowels = !consonantsLeft().length;
+  const [en, zh] = {
+    spin:      ['Spin the wheel or <b>buy a letter</b>!', '轉轉盤，或用雪花買字母！'],
+    spinning:  ['Spinning…', '轉盤轉動中…'],
+    wait:      ['Let’s see…', '看看結果…'],
+    pick:      [`Say a consonant! Each one = <b>❄️${v}</b>`, `說出一個子音！每個字母 = ❄️${v}`],
+    buy:       [`Pick a vowel: <b>A E I O U</b> (❄️${RULES.vowelPrice})`, `選一個母音（花 ${RULES.vowelPrice} 片雪花）`],
+    buyC:      [`Pick a consonant (❄️${RULES.consonantPrice})`, `選一個子音（花 ${RULES.consonantPrice} 片雪花）`],
+    freeC:     ['Free letter! Pick a <b>consonant</b>', '免費子音！選一個子音'],
+    free:      onlyVowels ? ['Only vowels left. They are <b>free</b>!', '只剩母音了，母音免費！'] : ['Free vowel! Pick <b>A E I O U</b>', '免費母音！選一個 A、E、I、O、U'],
+    won:       ['You saved Frosty!', '你們救了 Frosty！'],
+    lost:      ['Oh no! Frosty melted!', '糟糕！Frosty 融化了！'],
+    bonusPick: [`Pick <b>3</b> consonants and <b>1</b> vowel. (${state.picks.length}/4)`, '選 3 個子音和 1 個母音'],
+    bonusShow: ['Ready? Show the letters!', '準備好了嗎？顯示字母！'],
+    bonusGo:   ['Say the phrase!', '說出這個句子！'],
+    bonusDone: state.bonusStar ? ['Amazing! Bonus stars!', '太棒了！得到加分星星！'] : ['Time’s up! Here it is.', '時間到！答案在這裡。']
   }[state.phase];
-  return bi(zh, en);
+  return `${en}<span class="zh">${zh}</span>`;
+}
+
+function renderChoices(){
+  const done = ['won','lost','bonusDone'].includes(state.phase), real = phraseWords();
+  $('#choices').innerHTML = state.words.map(w=>{
+    const cls = done ? (real.includes(w) ? ' right' : ' out') : foundWord(w) ? ' right' : !fitsWord(w) ? ' out' : '';
+    return `<span class="pick-card${cls}">${w}</span>`;
+  }).join('');
 }
 
 function renderTips(){
-  const el = $('#tips'), on = state.view==='play' && state.phase==='guess';
-  el.classList.toggle('off', !on);
-  if(!on){ el.innerHTML = '&nbsp;'; return; }
-  const key = [...state.guessed].sort().join('');
+  const el = $('#tips'), vowelTurn = ['free','buy'].includes(state.phase), consonantTurn = ['pick','freeC','buyC'].includes(state.phase);
+  el.classList.toggle('off', state.view!=='play' || !(vowelTurn || consonantTurn));
+  if(el.classList.contains('off')){ el.innerHTML = '&nbsp;'; return; }
+  const kind = vowelTurn ? 'vowel' : 'consonant', key = `${kind}:${[...state.guessed].sort().join('')}`;
   if(state.tipKey!==key){
-    const open = TIP_ORDER.split('').filter(l=>!state.guessed.has(l)), text = phrase().text;
+    const open = LETTER_ORDER[kind].split('').filter(l=>!state.guessed.has(l)), text = phrase().text;
+    const good = shuffle(open.filter(l=>text.includes(l))).slice(0,2), bad = open.filter(l=>!text.includes(l)).slice(0,1);
     state.tipKey = key;
-    state.tipList = shuffle([...shuffle(open.filter(l=>text.includes(l))).slice(0,2), ...open.filter(l=>!text.includes(l)).slice(0,1)]);
+    state.tipList = shuffle([...good, ...bad]);
   }
-  el.innerHTML = `<span class="tips-label">${bi('💡 提示','Try')}</span>${state.tipList.map(l=>`<button class="tip" type="button" data-letter="${l}">${l}</button>`).join('')}`;
+  el.innerHTML = state.tipList.length ? `💡 Try 試試看: ${state.tipList.map(l=>`<button class="tip" type="button" data-letter="${l}">${l}</button>`).join('')}` : '&nbsp;';
 }
 
 function update(){
   $('#board').innerHTML = boardHTML();
-  state.fresh = new Set();
   renderChoices();
   renderTips();
+  state.fresh = new Set();
   const status = $('#status');
-  status.className = 'status' + (state.phase==='won' || (state.phase==='bonusDone' && state.bonusStar) ? ' win' : state.phase==='lost' ? ' lose' : '');
+  status.className = 'status' + (['won'].includes(state.phase) || (state.phase==='bonusDone' && state.bonusStar) ? ' win' : ['lost'].includes(state.phase) ? ' lose' : '');
   status.innerHTML = statusText();
-  const stu = $('#student');
-  stu.hidden = !(state.view==='play' && state.student && ['guess','wait'].includes(state.phase));
-  stu.innerHTML = `<b>${state.student}</b><small>號 No.</small>`;
-  $('#clue').textContent = phrase().icon;
   stage.querySelectorAll('.key').forEach(k=>{
-    const ks = keyState(k.dataset.letter);
+    const l = k.dataset.letter, ks = keyState(l);
     k.disabled = !ks.enabled;
     k.classList.remove('hit','miss','picked');
     if(ks.cls) k.classList.add(ks.cls);
+    const tag = state.view!=='play' || state.guessed.has(l) ? '' : isVowel(l)
+      ? (state.phase==='buy' ? `❄️${RULES.vowelPrice}` : state.phase==='free' ? 'free' : '')
+      : (state.phase==='buyC' ? `❄️${RULES.consonantPrice}` : state.phase==='freeC' ? 'free' : '');
+    k.querySelector('small').textContent = tag;
   });
   $('#lives').innerHTML = state.view==='bonus' ? '' : Array.from({length:RULES.lives},(_,i)=>`<i class="${i<state.melt?'used':''}"></i>`).join('');
   $('#art').classList.toggle('dance', state.phase==='won' || (state.phase==='bonusDone' && state.bonusStar>0));
   meltFrosty();
 
+  $('#clue').textContent = phrase().icon;
+  const last = state.round===state.order.length-1;
   const extra = $('#extra');
   extra.innerHTML = '';
   if(state.phase==='won' || state.phase==='lost') extra.innerHTML = starRow(state.stars[state.round]);
   if(state.phase==='bonusGo') extra.innerHTML = `<div class="timer" id="timer"><i></i><span></span></div>`;
   if(state.phase==='bonusDone') extra.innerHTML = starRow(state.bonusStar, RULES.bonusStars);
-
-  const last = state.round===state.order.length-1;
-  const nextBtn = btn(last ? bi('加分回合 ▶','Bonus Round') : bi('下一題 ▶','Next phrase'),'next',{primary:true});
-  const pickBtn = (disabled=false) => btn(bi('🎡 選學生','Spin to pick'),'pick',{primary:!disabled, kind:'gold', disabled});
+  const canBuy = state.bank>=RULES.vowelPrice && vowelsLeftToGuess();
+  const canBuyC = state.bank>=RULES.consonantPrice && consonantsLeft().length>0;
+  const buyBtns = (live=true) => `${btn(`🅰️ Buy a vowel ❄️${RULES.vowelPrice}<span class="zh">${!live||canBuy?'買母音':`需要 ${RULES.vowelPrice} 片雪花`}</span>`,'buy',{kind:'good', disabled:!live||!canBuy})}${btn(`🔤 Buy a letter ❄️${RULES.consonantPrice}<span class="zh">${!live||canBuyC?'買子音':`需要 ${RULES.consonantPrice} 片雪花`}</span>`,'buyC',{kind:'letter', disabled:!live||!canBuyC})}`;
+  const nextBtn = btn(last?'Bonus Round ▶<span class="zh">加分回合</span>':'Next phrase ▶<span class="zh">下一題</span>','next',{primary:true});
   $('#actions').innerHTML = {
-    pick:      pickBtn(),
-    picking:   pickBtn(true),
-    guess:     btn(bi('🔄 換一位同學','Pick someone else'),'repick',{kind:'small ghost'}),
-    wait:      pickBtn(true),
+    spin:      `${btn('🎡 Spin!<span class="zh">轉轉盤</span>','spin',{primary:true, kind:'gold'})}${buyBtns()}`,
+    spinning:  '',
+    wait:      `${btn('🎡 Spin!<span class="zh">轉轉盤</span>','spin',{kind:'gold', disabled:true})}${buyBtns(false)}`,
+    pick:      '',
+    buy:       btn('↩ Back<span class="zh">返回</span>','cancelBuy',{kind:'small ghost'}),
+    buyC:      btn('↩ Back<span class="zh">返回</span>','cancelBuy',{kind:'small ghost'}),
+    free:      '',
+    freeC:     '',
     won:       nextBtn,
     lost:      nextBtn,
     bonusPick: '',
-    bonusShow: btn(bi('顯示字母！','Show the letters'),'bonusReveal',{primary:true, kind:'gold'}),
-    bonusGo:   btn(bi('✓ 我們答對了！','We got it!'),'bonusRight',{kind:'good'}),
-    bonusDone: btn(bi('看結果 🏆','See results'),'results',{primary:true})
+    bonusShow: btn('Show the letters!<span class="zh">顯示字母</span>','bonusReveal',{primary:true, kind:'gold'}),
+    bonusGo:   btn('✓ We got it!<span class="zh">我們答對了！</span>','bonusRight',{kind:'good'}),
+    bonusDone: btn('See results 🏆<span class="zh">看結果</span>','results',{primary:true})
   }[state.phase];
   renderBar();
 }
@@ -796,30 +791,12 @@ function afterLetter(hold=1200){
     if(state.phase!=='wait') return;
     if(solved){ endPhrase(true); return; }
     if(lost){ endPhrase(false); return; }
-    state.phase = 'pick';
+    state.phase = consonantsLeft().length ? 'spin' : 'free';
+    if(state.phase==='free' && !state.freeVowelNote){ state.freeVowelNote = true; toast('Only vowels left. Vowels are free! 母音免費！'); }
     update();
   }, hold);
 }
 const revealHold = count => 700 + count*RULES.tileStep*1000;
-
-function boardHTML(){
-  const done = ['won','lost','bonusDone'].includes(state.phase);
-  let k = 0;
-  return phrase().text.split(' ').map(w=>`<span class="word">${w.split('').map(l=>{
-    const shown = state.guessed.has(l), reveal = done && !shown, fresh = shown && state.fresh.has(l);
-    const cls = shown ? (fresh?' pop':'') : reveal ? ' missed' : ' hidden';
-    return `<span class="tile${cls}"${fresh?` style="animation-delay:${(k++)*RULES.tileStep}s"`:''}>${l}</span>`;
-  }).join('')}</span>`).join('');
-}
-
-function renderChoices(){
-  const done = ['won','lost','bonusDone'].includes(state.phase), real = phraseWords();
-  $('#choices').innerHTML = state.words.map(w=>{
-    const cls = done ? (real.includes(w) ? ' found' : ' out') : foundWord(w) ? ' found' : !fitsWord(w) ? ' out' : '';
-    const [icon, zh] = WORD_INFO[w] || ['', ''];
-    return `<span class="pick-card${cls}"><span class="pc-icon">${icon}</span><span class="pc-text"><b>${w}</b><small>${zh}</small></span></span>`;
-  }).join('');
-}
 
 function meltFX(){
   const svg = stage.querySelector('.frosty'), flash = $('#flash');
@@ -843,30 +820,48 @@ function endPhrase(won){
   const stars = won ? (state.melt<=1 ? 3 : state.melt<=Math.floor(RULES.lives/2) ? 2 : 1) : 0;
   state.stars[state.round] = stars;
   state.phase = won ? 'won' : 'lost';
-  if(won){ sound.win(); toast(`你們救了 Frosty！${'⭐'.repeat(stars)}`, 'You saved Frosty!'); } else sound.melt();
+  if(won){ sound.win(); toast(`You saved Frosty! ${'⭐'.repeat(stars)}`); } else sound.melt();
   update();
   if(won){ setMood('joy'); say(['You saved me!', '你們救了我！'], false, 4000); }
 }
 
 function pressLetter(l){
-  if(!keyState(l).enabled) return;
-  if(state.view==='bonus'){
-    state.picks.push(l);
-    sound.click();
-    if(state.picks.length===RULES.bonusPicks) state.phase = 'bonusShow';
-    update();
+  const ks = keyState(l);
+  if(!ks.enabled) return;
+  if(state.view==='bonus'){ state.picks.push(l); sound.click(); if(state.picks.length===RULES.bonusConsonants+RULES.bonusVowels) state.phase = 'bonusShow'; update(); return; }
+  const count = phrase().text.split('').filter(c=>c===l).length;
+  if(isVowel(l)){
+    const cost = state.phase==='buy' ? RULES.vowelPrice : 0;
+    if(cost) addBank(-cost);
+    reveal(l);
+    if(count){ sound.ding(count); cheer(); } else { sound.miss(); toast(`No ${l}! 沒有 ${l}！`, true); }
+    afterLetter(count ? revealHold(count) : 1200);
     return;
   }
-  const count = phrase().text.split('').filter(c=>c===l).length;
+  if(state.phase==='freeC' || state.phase==='buyC'){
+    if(state.phase==='buyC') addBank(-RULES.consonantPrice);
+    reveal(l);
+    if(count){ sound.ding(count); cheer(); } else { sound.miss(); toast(`No ${l}! 沒有 ${l}！`, true); }
+    afterLetter(count ? revealHold(count) : 1200);
+    return;
+  }
   reveal(l);
-  if(count){ sound.ding(count); cheer(); toast(`有 ${count} 個 ${l}！`, `${count} × ${l}!`); }
-  else { meltOne(); sound.miss(); toast(`沒有 ${l}！`, `No ${l}!`, true); }
+  if(count){
+    const earned = count * state.value;
+    addBank(earned);
+    sound.ding(count); setTimeout(()=>sound.coin(), count*RULES.tileStep*1000);
+    toast(`${count} × ${l}! +${earned} ❄️`);
+    cheer();
+  } else {
+    meltOne(); sound.miss();
+    toast(`No ${l}! Frosty melts! 沒有 ${l}！`, true);
+  }
   afterLetter(count ? revealHold(count) : 2200);
 }
 
 function startPhrase(){
   clearTimeout(state.waitTimer);
-  Object.assign(state, {guessed:new Set(), fresh:new Set(), melt:0, phase:'pick', student:null, words:makeWords(state.order[state.round])});
+  Object.assign(state, {guessed:new Set(), fresh:new Set(), melt:0, bank:0, phase:'spin', freeVowelNote:false, value:0, words:makeWords(state.order[state.round])});
   state.view = 'play';
   render();
   setTimeout(()=>say(state.round===0 ? ['Hi, class! Let’s go!', '大家好！開始吧！'] : ['Here we go again!', '再來一題！']), 400);
@@ -898,7 +893,7 @@ function finishBonus(won){
   state.bonusStar = won ? RULES.bonusStars : 0;
   letters().forEach(l=>{ if(won && !state.guessed.has(l)) reveal(l); });
   state.phase = 'bonusDone';
-  if(won){ sound.win(); toast(`加分！+${RULES.bonusStars} ⭐`, 'Bonus!'); } else sound.melt();
+  if(won){ sound.win(); toast(`Bonus! +${RULES.bonusStars} ⭐`); } else sound.melt();
   update();
 }
 
@@ -915,37 +910,55 @@ function showResults(){
   confetti();
 }
 
-function setClassSize(n){
-  state.classSize = Math.max(RULES.classMin, Math.min(RULES.classMax, n));
-  state.deck = [];
-  store.set(CLASS_KEY, state.classSize);
-  const out = $('#class-size');
-  if(out) out.textContent = state.classSize;
-}
-
 const ACTIONS = {
-  count:     el => { state.count = +el.dataset.n; render(); },
-  classDown: () => setClassSize(state.classSize-1),
-  classUp:   () => setClassSize(state.classSize+1),
+  count: el => { state.count = +el.dataset.n; render(); },
   start: () => {
     const picks = shuffle(PHRASES.map((_,i)=>i));
     state.order = picks.slice(0, state.count);
     state.bonusIndex = picks[state.count];
-    Object.assign(state, {round:0, stars:[], bonusStar:0, picks:[], deck:[], student:null});
+    Object.assign(state, {round:0, bank:0, stars:[], bonusStar:0, picks:[]});
     startPhrase();
   },
-  pick: () => {
-    if(state.phase!=='pick' || picker.busy) return;
-    state.phase = 'picking';
+  spin: () => {
+    if(state.phase!=='spin' || !consonantsLeft().length) return;
+    state.phase = 'spinning';
     update();
-    picker.spin(n=>{
-      state.student = n;
-      state.phase = 'guess';
-      update();
-      say([`Number ${n}, you can do it!`, `${n} 號，加油！`]);
+    wheel.spin(seg=>{
+      if(seg.v==='sun'){
+        meltOne(); sound.miss();
+        toast('The sun! Frosty melts! 太陽來了！', true);
+        afterLetter(2200);
+      } else if(seg.v==='gift'){
+        addBank(1); sound.coin();
+        toast('Free snowflake! +1 ❄️ 送你一片雪花！');
+        afterLetter(900);
+      } else if(seg.v==='freeC'){
+        state.phase = 'freeC';
+        toast('Free letter! 免費子音！');
+        update();
+      } else if(seg.v==='free'){
+        const vowelsLeft = vowelsLeftToGuess();
+        state.phase = vowelsLeft ? 'free' : 'spin';
+        if(vowelsLeft) toast('Free vowel! 免費母音！'); else toast('No vowels left. Spin again! 再轉一次！');
+        update();
+      } else {
+        state.value = seg.v;
+        state.phase = 'pick';
+        update();
+      }
     });
   },
-  repick: () => { if(state.phase!=='guess') return; state.phase = 'pick'; ACTIONS.pick(); },
+  buy: () => {
+    if(state.phase!=='spin' || state.bank<RULES.vowelPrice || !vowelsLeftToGuess()) return;
+    state.phase = 'buy';
+    update();
+  },
+  buyC: () => {
+    if(state.phase!=='spin' || state.bank<RULES.consonantPrice || !consonantsLeft().length) return;
+    state.phase = 'buyC';
+    update();
+  },
+  cancelBuy: () => { if(state.phase==='buy' || state.phase==='buyC'){ state.phase = 'spin'; update(); } },
   howto: () => tour.open(),
   next: () => {
     if(state.round<state.order.length-1){ state.round++; startPhrase(); return; }
@@ -953,7 +966,7 @@ const ACTIONS = {
     render();
   },
   bonusStart: () => {
-    Object.assign(state, {view:'bonus', guessed:new Set(RULES.bonusGiven.split('')), fresh:new Set(RULES.bonusGiven.split('')), picks:[], phase:'bonusPick', melt:0, student:null, words:makeWords(state.bonusIndex)});
+    Object.assign(state, {view:'bonus', guessed:new Set(RULES.bonusGiven.split('')), fresh:new Set(RULES.bonusGiven.split('')), picks:[], phase:'bonusPick', melt:0, words:makeWords(state.bonusIndex)});
     render();
   },
   bonusReveal: () => {
@@ -965,8 +978,8 @@ const ACTIONS = {
     startBonusTimer();
   },
   bonusRight: () => finishBonus(true),
-  results:    () => showResults(),
-  reset:      () => { clearTimer(); clearTimeout(state.waitTimer); toast.clear(); state.view = 'setup'; render(); }
+  results: () => showResults(),
+  reset: () => { clearTimer(); clearTimeout(state.waitTimer); toast.clear(); state.view = 'setup'; render(); }
 };
 
 document.addEventListener('pointerdown', ()=>sound.init());
@@ -979,8 +992,8 @@ stage.addEventListener('click', e=>{
 });
 
 $('#howto').addEventListener('click', e=>{ e.currentTarget.blur(); tour.open(); });
-$('#finish').addEventListener('click', e=>{ e.currentTarget.blur(); if(!picker.busy) showResults(); });
-$('#mute').addEventListener('click', e=>{ state.muted = !state.muted; e.currentTarget.innerHTML = state.muted ? '🔇 靜音 Muted' : '🔊 聲音 Sound'; e.currentTarget.blur(); });
+$('#finish').addEventListener('click', e=>{ e.currentTarget.blur(); if(!$('#wheel').classList.contains('on')) showResults(); });
+$('#mute').addEventListener('click', e=>{ state.muted = !state.muted; e.currentTarget.textContent = state.muted ? '🔇 Sound' : '🔊 Sound'; e.currentTarget.blur(); });
 $('#full').addEventListener('click', e=>{
   e.currentTarget.blur();
   const req = document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.();
@@ -995,7 +1008,9 @@ document.addEventListener('keydown', e=>{
     if(e.code==='Escape') tour.close();
     return;
   }
-  if(picker.busy) return;
+  if(e.code==='Escape'){ ACTIONS.cancelBuy(); return; }
+  if(e.code==='KeyV' && state.view==='play' && state.phase==='spin'){ e.preventDefault(); ACTIONS.buy(); return; }
+  if(e.code==='KeyC' && state.view==='play' && state.phase==='spin'){ e.preventDefault(); ACTIONS.buyC(); return; }
   const letter = e.code.match(/^Key([A-Z])$/);
   if(letter && (state.view==='play' || state.view==='bonus')){ e.preventDefault(); pressLetter(letter[1]); return; }
   if(['Space','Enter','ArrowRight'].includes(e.code)){
