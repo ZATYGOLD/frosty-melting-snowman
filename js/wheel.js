@@ -1,6 +1,6 @@
 import { SLOT_COLORS, WHEEL } from './config.js';
 import { $, shuffle } from './utils.js';
-import { state, vowelsLeftToGuess } from './state.js';
+import { state } from './state.js';
 import { sound } from './sound.js';
 
 export const wheelLayout = slots => {
@@ -10,31 +10,26 @@ export const wheelLayout = slots => {
   return order;
 };
 
-export const wheelSlots = () => {
-  const slots = WHEEL.map(s=>({...s}));
-  if(state.view==='play' && !vowelsLeftToGuess()) slots.forEach(s=>{ if(s.v==='free') s.v = 'gift'; });
-  return slots;
-};
-
 export const wheel = (() => {
   const wrap = $('#wheel'), rot = $('#wheel-rot'), result = $('#wheel-result');
   const seg = 360 / WHEEL.length;
-  const label = s => ({free:'FREE VOWEL', freeC:'FREE LETTER', sun:'☀️ SUN', gift:'❄️ +1 FREE'})[s.v] || `❄️ ${s.v}`;
-  const zhLabel = s => ({free:'免費母音', freeC:'免費子音', sun:'太陽！Frosty 會融化', gift:'送你 1 片雪花'})[s.v] || `每個字母 ${s.v} 片雪花`;
+  const sun = s => s.v==='sun';
+  const label = (s, l) => sun(s) ? '☀️ SUN' : `${l} = ❄️ ${s.v}`;
+  const zhLabel = (s, l) => sun(s) ? '太陽！Frosty 會融化' : `每個 ${l} 得到 ${s.v} 片雪花`;
+  const letter = $('#wheel-letter');
   const point = (a, r) => [200 + r*Math.sin(a*Math.PI/180), 200 - r*Math.cos(a*Math.PI/180)];
   const draw = slots => { rot.innerHTML = slots.map((s,i)=>{
     const [x1,y1] = point(i*seg, 190), [x2,y2] = point((i+1)*seg, 190), mid = i*seg + seg/2;
-    const dark = s.v==='sun', two = (a,b) => `${a}<tspan x="0" dy="17">${b}</tspan>`;
-    const text = ({free:two('FREE','VOWEL'), freeC:two('FREE','LETTER'), gift:two('FREE','❄️+1'), sun:two('☀️','SUN')})[s.v] || s.v;
-    const size = typeof s.v==='number' ? 44 : 17;
+    const dark = sun(s), text = dark ? '☀️<tspan x="0" dy="17">SUN</tspan>' : s.v, size = dark ? 17 : 44;
     return `<path d="M200 200 L${x1} ${y1} A190 190 0 0 1 ${x2} ${y2} Z" fill="${SLOT_COLORS[s.v]}" stroke="#1E1B2E" stroke-width="4"/>
-      <g transform="rotate(${mid} 200 200) translate(200 ${typeof s.v==='number' ? 70 : 56})"><text x="0" y="0" text-anchor="middle" font-family="Trebuchet MS, Verdana, sans-serif" font-weight="700" font-size="${size}" fill="${dark?'#F2C14E':'#1E1B2E'}">${text}</text></g>`;
+      <g transform="rotate(${mid} 200 200) translate(200 ${dark ? 56 : 70})"><text x="0" y="0" text-anchor="middle" font-family="Trebuchet MS, Verdana, sans-serif" font-weight="700" font-size="${size}" fill="${dark?'#F2C14E':'#1E1B2E'}">${text}</text></g>`;
   }).join('') + `<circle cx="200" cy="200" r="192" fill="none" stroke="#FBF7F0" stroke-width="6"/>`; };
   draw(WHEEL);
   return {
     label,
-    spin(done){
-      const slots = wheelLayout(wheelSlots());
+    spin(l, done){
+      const slots = wheelLayout(WHEEL);
+      letter.textContent = l;
       draw(slots);
       const idx = Math.floor(Math.random()*slots.length), centre = idx*seg + seg/2;
       const current = ((state.rotation % 360) + 360) % 360;
@@ -48,7 +43,7 @@ export const wheel = (() => {
       tick();
       setTimeout(()=>{
         const s = slots[idx];
-        result.innerHTML = `${label(s)}<span class="zh" style="text-align:center;color:#3A3555">${zhLabel(s)}</span>`;
+        result.innerHTML = `${label(s, l)}<span class="zh" style="text-align:center;color:#3A3555">${zhLabel(s, l)}</span>`;
         result.classList.add('on');
         setTimeout(()=>{ wrap.classList.remove('on'); done(s); }, 2200);
       }, 4300);

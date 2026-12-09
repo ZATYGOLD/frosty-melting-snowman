@@ -1,6 +1,6 @@
 # Frosty Melting Snowman
 
-A whole-class, Wheel of Fortune–style phrase game for Music Class (Frosty the Snowman). Spin the snowball wheel, call consonants to earn snowflakes, buy vowels, and save Frosty from the sun.
+A whole-class, Wheel of Fortune–style phrase game for Music Class (Frosty the Snowman). Pick a consonant and the wheel decides how many snowflakes it earns; once there are enough snowflakes, vowels unlock and must be bought (2 ❄️, then 1 more each time). Save Frosty from the sun!
 
 **Play:** https://zatygold.github.io/frosty-melting-snowman/
 
@@ -46,6 +46,6 @@ Then visit http://localhost:8000.
 ## Design notes
 
 - **Voice:** a cheerful TV puzzle show the whole class plays together on a winter night.
-- **Picture:** a big melting Frosty beside a tile board; a snowball wheel spins in front for each letter.
+- **Picture:** a big melting Frosty beside a tile board; the wheel spins in front for every consonant.
 - **Colour and type:** navy night, cream tiles, pink / yellow / teal accents; Trebuchet MS.
-- **Layout:** thin header, Frosty with lives and snowflakes on the left, board and keyboard on the right; stacked on phones with the Spin / Buy buttons pinned to the bottom.
+- **Layout:** thin header, Frosty with lives and snowflakes on the left, board and keyboard on the right; stacked on phones.

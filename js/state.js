@@ -2,7 +2,7 @@ import { EXTRA_WORDS, PHRASES, VOWELS, WORD_BANK_SIZE } from './config.js';
 import { isVowel, shuffle } from './utils.js';
 
 export const state = {view:'setup', count:5, order:[], bonusIndex:0, round:0, guessed:new Set(), fresh:new Set(), melt:0, bank:0,
-  stars:[], bonusStar:0, phase:'spin', value:0, freeVowelNote:false, rotation:0, timer:null, timeLeft:0,
+  stars:[], bonusStar:0, phase:'choose', vowelCost:2, spinLetter:null, freeVowelNote:false, rotation:0, timer:null, timeLeft:0,
   picks:[], muted:false, newRecord:false, record:0};
 
 export const phrase = () => PHRASES[state.view==='bonus' ? state.bonusIndex : state.order[state.round]];
@@ -10,6 +10,8 @@ export const letters = () => [...new Set(phrase().text.replace(/ /g,''))];
 export const hidden = () => letters().filter(l=>!state.guessed.has(l));
 export const consonantsLeft = () => hidden().filter(l=>!isVowel(l));
 export const vowelsLeftToGuess = () => [...VOWELS].some(v=>!state.guessed.has(v));
+export const canBuyVowel = () => vowelsLeftToGuess() && state.bank>=state.vowelCost;
+export const turnPhase = () => canBuyVowel() ? 'vowel' : consonantsLeft().length ? 'choose' : 'free';
 export const ALL_WORDS = [...new Set([...PHRASES.flatMap(p=>p.text.split(' ')), ...EXTRA_WORDS])].filter(w=>w.length>1);
 
 export const makeWords = correct => {

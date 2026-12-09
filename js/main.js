@@ -32,9 +32,6 @@ document.addEventListener('keydown', e=>{
     if(e.code==='Escape') tour.close();
     return;
   }
-  if(e.code==='Escape'){ ACTIONS.cancelBuy(); return; }
-  if(e.code==='KeyV' && state.view==='play' && state.phase==='spin'){ e.preventDefault(); ACTIONS.buy(); return; }
-  if(e.code==='KeyC' && state.view==='play' && state.phase==='spin'){ e.preventDefault(); ACTIONS.buyC(); return; }
   const letter = e.code.match(/^Key([A-Z])$/);
   if(letter && (state.view==='play' || state.view==='bonus')){ e.preventDefault(); pressLetter(letter[1]); return; }
   if(['Space','Enter','ArrowRight'].includes(e.code)){

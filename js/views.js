@@ -1,7 +1,7 @@
 import { LETTERS, LETTER_ORDER, RULES } from './config.js';
 import { $, isVowel, shuffle, stage } from './utils.js';
 import { btn, choices, starRow, steps } from './templates.js';
-import { consonantsLeft, fitsWord, foundWord, phrase, phraseWords, state, totalStars, vowelsLeftToGuess } from './state.js';
+import { consonantsLeft, fitsWord, foundWord, phrase, phraseWords, state, totalStars } from './state.js';
 import { frosty, meltFrosty } from './frosty.js';
 import { reveal } from './game.js';
 
@@ -11,7 +11,7 @@ export const VIEWS = {
     <div class="panel">
       <h1 class="title">Melting<br>Snowman</h1>
       <p class="sub" style="text-align:left">Work together. Save <b>Frosty</b> from the sun!<span class="zh">全班一起合作，救救 Frosty！</span></p>
-      ${steps([['🎡','<b>Spin</b> the wheel.<span class="zh">轉轉盤</span>'],['🔤','Say a <b>letter</b>. Get ❄️!<span class="zh">說出一個子音</span>'],['🅰️','<b>Buy</b> letters with ❄️<span class="zh">用雪花買字母</span>'],['☀️','Wrong? Frosty <b>melts</b>!<span class="zh">答錯 Frosty 會融化</span>']])}
+      ${steps([['🔤','Pick a <b>consonant</b>.<span class="zh">選一個子音</span>'],['🎡','The <b>wheel</b> gives ❄️<span class="zh">轉盤決定雪花</span>'],['🅰️','<b>Buy</b> vowels with ❄️<span class="zh">用雪花買母音</span>'],['☀️','Wrong? Frosty <b>melts</b>!<span class="zh">答錯 Frosty 會融化</span>']])}
       <div class="field"><span class="field-label">Phrases<span class="zh">題數</span></span>${choices('count',[3,5,7])}</div>
       <div class="row">${btn('Start ▶<span class="zh">開始</span>','start',{primary:true})}${btn('❓ How to play<span class="zh">玩法說明</span>','howto',{kind:'ghost'})}</div>
     </div></div>`,
@@ -91,20 +91,18 @@ export function keyState(l){
     return {enabled: isVowel(l) ? pickedV<RULES.bonusVowels : pickedC<RULES.bonusConsonants};
   }
   if(used) return {enabled:false, cls: inPhrase ? 'hit' : 'miss'};
-  if(isVowel(l)) return {enabled: state.phase==='free' || state.phase==='buy'};
-  return {enabled: ['pick','freeC','buyC'].includes(state.phase)};
+  if(l===state.spinLetter) return {enabled:false, cls:'picked'};
+  if(isVowel(l)) return {enabled: state.phase==='vowel' || state.phase==='free'};
+  return {enabled: state.phase==='choose'};
 }
 
 export function statusText(){
-  const v = state.value, onlyVowels = !consonantsLeft().length;
+  const cost = state.vowelCost, onlyVowels = !consonantsLeft().length;
   const [en, zh] = {
-    spin:      ['Spin the wheel or <b>buy a letter</b>!', '轉轉盤，或用雪花買字母！'],
-    spinning:  ['Spinning…', '轉盤轉動中…'],
+    choose:    ['Pick a <b>consonant</b>. The wheel decides ❄️!', '選一個子音，轉盤決定雪花！'],
+    spinning:  [`Spinning for <b>${state.spinLetter}</b>…`, '轉盤轉動中…'],
+    vowel:     [`Buy a vowel: <b>A E I O U</b> (❄️${cost})`, `先用 ${cost} 片雪花買一個母音！`],
     wait:      ['Let’s see…', '看看結果…'],
-    pick:      [`Say a consonant! Each one = <b>❄️${v}</b>`, `說出一個子音！每個字母 = ❄️${v}`],
-    buy:       [`Pick a vowel: <b>A E I O U</b> (❄️${RULES.vowelPrice})`, `選一個母音（花 ${RULES.vowelPrice} 片雪花）`],
-    buyC:      [`Pick a consonant (❄️${RULES.consonantPrice})`, `選一個子音（花 ${RULES.consonantPrice} 片雪花）`],
-    freeC:     ['Free letter! Pick a <b>consonant</b>', '免費子音！選一個子音'],
     free:      onlyVowels ? ['Only vowels left. They are <b>free</b>!', '只剩母音了，母音免費！'] : ['Free vowel! Pick <b>A E I O U</b>', '免費母音！選一個 A、E、I、O、U'],
     won:       ['You saved Frosty!', '你們救了 Frosty！'],
     lost:      ['Oh no! Frosty melted!', '糟糕！Frosty 融化了！'],
@@ -125,7 +123,7 @@ export function renderChoices(){
 }
 
 export function renderTips(){
-  const el = $('#tips'), vowelTurn = ['free','buy'].includes(state.phase), consonantTurn = ['pick','freeC','buyC'].includes(state.phase);
+  const el = $('#tips'), vowelTurn = ['vowel','free'].includes(state.phase), consonantTurn = state.phase==='choose';
   el.classList.toggle('off', state.view!=='play' || !(vowelTurn || consonantTurn));
   if(el.classList.contains('off')){ el.innerHTML = '&nbsp;'; return; }
   const kind = vowelTurn ? 'vowel' : 'consonant', key = `${kind}:${[...state.guessed].sort().join('')}`;
@@ -152,8 +150,8 @@ export function update(){
     k.classList.remove('hit','miss','picked');
     if(ks.cls) k.classList.add(ks.cls);
     const tag = state.view!=='play' || state.guessed.has(l) ? '' : isVowel(l)
-      ? (state.phase==='buy' ? `❄️${RULES.vowelPrice}` : state.phase==='free' ? 'free' : '')
-      : (state.phase==='buyC' ? `❄️${RULES.consonantPrice}` : state.phase==='freeC' ? 'free' : '');
+      ? (state.phase==='free' ? 'free' : `❄️${state.vowelCost}`)
+      : '';
     k.querySelector('small').textContent = tag;
   });
   $('#lives').innerHTML = state.view==='bonus' ? '' : Array.from({length:RULES.lives},(_,i)=>`<i class="${i<state.melt?'used':''}"></i>`).join('');
@@ -167,25 +165,14 @@ export function update(){
   if(state.phase==='won' || state.phase==='lost') extra.innerHTML = starRow(state.stars[state.round]);
   if(state.phase==='bonusGo') extra.innerHTML = `<div class="timer" id="timer"><i></i><span></span></div>`;
   if(state.phase==='bonusDone') extra.innerHTML = starRow(state.bonusStar, RULES.bonusStars);
-  const canBuy = state.bank>=RULES.vowelPrice && vowelsLeftToGuess();
-  const canBuyC = state.bank>=RULES.consonantPrice && consonantsLeft().length>0;
-  const buyBtns = (live=true) => `${btn(`🅰️ Buy a vowel ❄️${RULES.vowelPrice}<span class="zh">${!live||canBuy?'買母音':`需要 ${RULES.vowelPrice} 片雪花`}</span>`,'buy',{kind:'good', disabled:!live||!canBuy})}${btn(`🔤 Buy a letter ❄️${RULES.consonantPrice}<span class="zh">${!live||canBuyC?'買子音':`需要 ${RULES.consonantPrice} 片雪花`}</span>`,'buyC',{kind:'letter', disabled:!live||!canBuyC})}`;
   const nextBtn = btn(last?'Bonus Round ▶<span class="zh">加分回合</span>':'Next phrase ▶<span class="zh">下一題</span>','next',{primary:true});
   $('#actions').innerHTML = {
-    spin:      `${btn('🎡 Spin!<span class="zh">轉轉盤</span>','spin',{primary:true, kind:'gold'})}${buyBtns()}`,
-    spinning:  '',
-    wait:      `${btn('🎡 Spin!<span class="zh">轉轉盤</span>','spin',{kind:'gold', disabled:true})}${buyBtns(false)}`,
-    pick:      '',
-    buy:       btn('↩ Back<span class="zh">返回</span>','cancelBuy',{kind:'small ghost'}),
-    buyC:      btn('↩ Back<span class="zh">返回</span>','cancelBuy',{kind:'small ghost'}),
-    free:      '',
-    freeC:     '',
     won:       nextBtn,
     lost:      nextBtn,
     bonusPick: '',
     bonusShow: btn('Show the letters!<span class="zh">顯示字母</span>','bonusReveal',{primary:true, kind:'gold'}),
     bonusGo:   btn('✓ We got it!<span class="zh">我們答對了！</span>','bonusRight',{kind:'good'}),
     bonusDone: btn('See results 🏆<span class="zh">看結果</span>','results',{primary:true})
-  }[state.phase];
+  }[state.phase] ?? '';
   renderBar();
 }
