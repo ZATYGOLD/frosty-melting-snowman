@@ -21,7 +21,7 @@ export const wheel = (() => {
   const seg = 360 / WHEEL.length;
   const special = {sun:{label:'☀️ SUN', zh:'太陽！Frosty 會融化', art:'☀️<tspan x="0" dy="17">SUN</tspan>', ink:'#F2C14E'},
                    life:{label:'❤️ FREE LIFE', zh:'Frosty 多一條命！', art:'❤️<tspan x="0" dy="17">LIFE</tspan>', ink:'#1E1B2E'},
-                   blank:{label:'BLANK · ❄️ 1', zh:'空白！只得到 1 片雪花', art:'', ink:'#1E1B2E'}};
+                   respin:{label:'🔄 SPIN AGAIN', zh:'再轉一次！', art:'🔄<tspan x="0" dy="17">AGAIN</tspan>', ink:'#1E1B2E'}};
   const label = (s, l) => special[s.v]?.label ?? `${l} = ❄️ ${s.v}`;
   const zhLabel = (s, l) => special[s.v]?.zh ?? `每個 ${l} 得到 ${s.v} 片雪花`;
   const letter = $('#wheel-letter');
@@ -35,10 +35,9 @@ export const wheel = (() => {
   draw(WHEEL);
   return {
     label,
-    spin(l, done){
-      const slots = wheelLayout(wheelSlots());
+    spin(l, done, slots){
+      if(!slots){ slots = wheelLayout(wheelSlots()); draw(slots); }
       letter.textContent = l;
-      draw(slots);
       const idx = Math.floor(Math.random()*slots.length), centre = idx*seg + seg/2;
       const current = ((state.rotation % 360) + 360) % 360;
       const delta = ((360 - centre) - current + 720) % 360;
@@ -53,6 +52,7 @@ export const wheel = (() => {
         const s = slots[idx];
         result.innerHTML = `${label(s, l)}<span class="zh" style="text-align:center;color:#3A3555">${zhLabel(s, l)}</span>`;
         result.classList.add('on');
+        if(s.v==='respin'){ setTimeout(()=>wheel.spin(l, done, slots), 1600); return; }
         setTimeout(()=>{ wrap.classList.remove('on'); done(s); }, 2200);
       }, 4300);
     }
