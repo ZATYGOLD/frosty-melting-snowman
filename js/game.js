@@ -1,6 +1,6 @@
 import { PHRASES, RULES } from './config.js';
 import { $, isVowel, shuffle, stage, store } from './utils.js';
-import { hidden, letters, makeWords, phrase, recordKey, state, totalStars, turnPhase } from './state.js';
+import { consonantsLeft, hidden, letters, makeWords, phrase, recordKey, state, totalStars, turnPhase } from './state.js';
 import { sound } from './sound.js';
 import { lineFor, moodFor, setMood } from './frosty.js';
 import { cheer, confetti, say, toast } from './effects.js';
@@ -29,10 +29,23 @@ export function afterLetter(hold=1200){
     if(lost){ endPhrase(false); return; }
     const prev = state.lastTurn;
     state.phase = state.lastTurn = turnPhase();
-    if(state.phase==='vowel' && prev!=='vowel') toast(`Vowels unlocked! Buy one ❄️${state.vowelCost} 母音解鎖！`);
+    if(state.phase==='vowel' && prev!=='vowel') toast(`Vowels unlocked! Buy one ❄️${state.price} 母音解鎖！`);
+    if(state.phase==='reveal'){ update(); state.waitTimer = setTimeout(revealForFlakes, 900); return; }
     if(state.phase==='free' && !state.freeVowelNote){ state.freeVowelNote = true; toast('Only vowels left. Vowels are free! 母音免費！'); }
     update();
   }, hold);
+}
+
+export function revealForFlakes(){
+  if(state.phase!=='reveal') return;
+  const l = shuffle(consonantsLeft())[0], count = phrase().text.split('').filter(c=>c===l).length;
+  addBank(-state.price);
+  toast(`${state.allVowelsNote ? '' : 'All vowels bought! '}Snowflakes reveal ${l}! −${state.price} ❄️ 用雪花打開一個字母！`);
+  state.allVowelsNote = true;
+  state.price += RULES.priceStep;
+  reveal(l);
+  sound.ding(count); cheer();
+  afterLetter(revealHold(count));
 }
 
 export const revealHold = count => 700 + count*RULES.tileStep*1000;
@@ -84,8 +97,16 @@ export function pressLetter(l){
   if(state.view==='bonus'){ state.picks.push(l); sound.click(); if(state.picks.length===RULES.bonusConsonants+RULES.bonusVowels) state.phase = 'bonusShow'; update(); return; }
   const count = phrase().text.split('').filter(c=>c===l).length;
   if(isVowel(l)){
-    if(state.phase==='vowel'){ addBank(-state.vowelCost); state.vowelCost += RULES.vowelStep; }
+    if(state.phase==='vowel'){ addBank(-state.price); state.price += RULES.priceStep; }
     showLetter(l, count);
+    return;
+  }
+  if(!count){
+    reveal(l);
+    addBank(RULES.minFlakes);
+    meltOne(); sound.miss();
+    toast(`No ${l}! Frosty melts! +${RULES.minFlakes} ❄️ 沒有 ${l}！`, true);
+    afterLetter(2200);
     return;
   }
   state.phase = 'spinning';
@@ -93,30 +114,20 @@ export function pressLetter(l){
   update();
   wheel.spin(l, seg=>{
     state.spinLetter = null;
-    if(seg.v==='sun' || seg.v==='life'){
-      addBank(RULES.minFlakes);
-      if(seg.v==='sun'){ meltOne(); sound.miss(); toast(`The sun! Frosty melts! No ${l}. +${RULES.minFlakes} ❄️ 太陽來了！`, true); afterLetter(2200); }
-      else { gainLife(); toast(`Free life! No ${l}. +${RULES.minFlakes} ❄️ 多一條命！`); afterLetter(1800); }
-      return;
-    }
     reveal(l);
-    const earned = Math.max(RULES.minFlakes, count * seg.v);
+    const special = seg.v==='sun' || seg.v==='life', earned = special ? RULES.minFlakes : count * seg.v;
     addBank(earned);
-    if(count){
-      sound.ding(count); setTimeout(()=>sound.coin(), count*RULES.tileStep*1000);
-      toast(`${count} × ${l}! +${earned} ❄️`);
-      cheer();
-    } else {
-      meltOne(); sound.miss();
-      toast(`No ${l}! Frosty melts! +${earned} ❄️ 沒有 ${l}！`, true);
-    }
-    afterLetter(count ? revealHold(count) : 2200);
+    sound.ding(count);
+    if(seg.v==='sun'){ meltOne(); toast(`The sun! Frosty melts! +${earned} ❄️ 太陽來了！`, true); }
+    else if(seg.v==='life'){ gainLife(); toast(`Free life! +${earned} ❄️ 多一條命！`); }
+    else { setTimeout(()=>sound.coin(), count*RULES.tileStep*1000); toast(`${count} × ${l}! +${earned} ❄️`); cheer(); }
+    afterLetter(Math.max(revealHold(count), special ? 2200 : 0));
   });
 }
 
 export function startPhrase(){
   clearTimeout(state.waitTimer);
-  Object.assign(state, {guessed:new Set(), fresh:new Set(), melt:0, bank:0, phase:'choose', lastTurn:'choose', vowelCost:RULES.vowelStart, spinLetter:null, freeVowelNote:false, words:makeWords(state.order[state.round])});
+  Object.assign(state, {guessed:new Set(), fresh:new Set(), melt:0, bank:0, phase:'choose', lastTurn:'choose', allVowelsNote:false, price:RULES.priceStart, spinLetter:null, freeVowelNote:false, words:makeWords(state.order[state.round])});
   state.view = 'play';
   render();
   setTimeout(()=>say(state.round===0 ? ['Hi, class! Let’s go!', '大家好！開始吧！'] : ['Here we go again!', '再來一題！']), 400);

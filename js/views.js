@@ -11,7 +11,7 @@ export const VIEWS = {
     <div class="panel">
       <h1 class="title">Melting<br>Snowman</h1>
       <p class="sub" style="text-align:left">Work together. Save <b>Frosty</b> from the sun!<span class="zh">全班一起合作，救救 Frosty！</span></p>
-      ${steps([['🔤','Pick a <b>consonant</b>.<span class="zh">選一個子音</span>'],['🎡','The <b>wheel</b> gives ❄️<span class="zh">轉盤決定雪花</span>'],['🅰️','<b>Buy</b> vowels with ❄️<span class="zh">用雪花買母音</span>'],['☀️','Wrong? Frosty <b>melts</b>!<span class="zh">答錯 Frosty 會融化</span>']])}
+      ${steps([['🔤','Pick a <b>consonant</b>.<span class="zh">選一個子音</span>'],['🎡','Right? <b>Spin</b> for ❄️<span class="zh">答對就轉轉盤</span>'],['🅰️','<b>Buy</b> vowels with ❄️<span class="zh">用雪花買母音</span>'],['☀️','Wrong? Frosty <b>melts</b>!<span class="zh">答錯 Frosty 會融化</span>']])}
       <div class="field"><span class="field-label">Phrases<span class="zh">題數</span></span>${choices('count',RULES.phraseCounts)}</div>
       <div class="row">${btn('Start ▶<span class="zh">開始</span>','start',{primary:true})}${btn('❓ How to play<span class="zh">玩法說明</span>','howto',{kind:'ghost'})}</div>
     </div></div>`,
@@ -97,11 +97,12 @@ export function keyState(l){
 }
 
 export function statusText(){
-  const cost = state.vowelCost, onlyVowels = !consonantsLeft().length;
+  const cost = state.price, onlyVowels = !consonantsLeft().length;
   const [en, zh] = {
-    choose:    ['Pick a <b>consonant</b>. The wheel decides ❄️!', '選一個子音，轉盤決定雪花！'],
+    choose:    ['Pick a <b>consonant</b>. Right? Spin for ❄️!', '選一個子音，答對就轉轉盤！'],
     spinning:  [`Spinning for <b>${state.spinLetter}</b>…`, '轉盤轉動中…'],
     vowel:     [`Buy a vowel: <b>A E I O U</b> (❄️${cost})`, `先用 ${cost} 片雪花買一個母音！`],
+    reveal:    [`Snowflakes reveal a letter! (❄️${cost})`, `用 ${cost} 片雪花打開一個字母！`],
     wait:      ['Let’s see…', '看看結果…'],
     free:      onlyVowels ? ['Only vowels left. They are <b>free</b>!', '只剩母音了，母音免費！'] : ['Free vowel! Pick <b>A E I O U</b>', '免費母音！選一個 A、E、I、O、U'],
     won:       ['You saved Frosty!', '你們救了 Frosty！'],
@@ -150,7 +151,7 @@ export function update(){
     k.classList.remove('hit','miss','picked');
     if(ks.cls) k.classList.add(ks.cls);
     const tag = state.view!=='play' || state.guessed.has(l) ? '' : isVowel(l)
-      ? (state.phase==='free' ? 'free' : `❄️${state.vowelCost}`)
+      ? (state.phase==='free' ? 'free' : `❄️${state.price}`)
       : '';
     k.querySelector('small').textContent = tag;
   });
