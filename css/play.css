@@ -24,7 +24,7 @@
 .pick-card{padding:.7vmin 1.8vmin;border-radius:999px;background:var(--navy2);border:2px solid var(--navy3);font-size:2.4vmin;font-weight:700;letter-spacing:.06em;text-align:center;transition:opacity .5s,transform .5s,border-color .3s,background .3s}
 .pick-card.out{opacity:.2;text-decoration:line-through;transform:scale(.96)}
 .pick-card.only{border-color:var(--yellow);background:#3A3420;box-shadow:0 0 0 3px rgba(242,193,78,.25)}
-.pick-card.right{border-color:var(--teal);background:#1F4A48;opacity:1;text-decoration:none;transform:none}
+.pick-card.found{border-color:var(--teal);background:#1F4A48;opacity:1;text-decoration:none;transform:none}
 .tips{display:flex;align-items:center;justify-content:center;gap:1vmin;min-height:5vmin;font-size:2.2vmin;font-weight:700;color:var(--soft)}
 .tips.off{visibility:hidden}
 .tip{min-width:5vmin;height:4.6vmin;border-radius:10px;border:2px dashed var(--yellow);background:transparent;color:var(--yellow);font-size:2.6vmin;font-weight:700}

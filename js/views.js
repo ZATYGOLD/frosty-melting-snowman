@@ -118,7 +118,7 @@ export function statusText(){
 export function renderChoices(){
   const done = ['won','lost','bonusDone'].includes(state.phase), real = phraseWords();
   $('#choices').innerHTML = state.words.map(w=>{
-    const cls = done ? (real.includes(w) ? ' right' : ' out') : foundWord(w) ? ' right' : !fitsWord(w) ? ' out' : '';
+    const cls = done ? (real.includes(w) ? ' found' : ' out') : foundWord(w) ? ' found' : !fitsWord(w) ? ' out' : '';
     return `<span class="pick-card${cls}">${w}</span>`;
   }).join('');
 }
