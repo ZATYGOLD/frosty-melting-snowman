@@ -20,7 +20,8 @@ export const wheel = (() => {
   const wrap = $('#wheel'), rot = $('#wheel-rot'), result = $('#wheel-result');
   const seg = 360 / WHEEL.length;
   const special = {sun:{label:'☀️ SUN', zh:'太陽！Frosty 會融化', art:'☀️<tspan x="0" dy="17">SUN</tspan>', ink:'#F2C14E'},
-                   life:{label:'❤️ FREE LIFE', zh:'Frosty 多一條命！', art:'❤️<tspan x="0" dy="17">LIFE</tspan>', ink:'#1E1B2E'}};
+                   life:{label:'❤️ FREE LIFE', zh:'Frosty 多一條命！', art:'❤️<tspan x="0" dy="17">LIFE</tspan>', ink:'#1E1B2E'},
+                   blank:{label:'BLANK · ❄️ 1', zh:'空白！只得到 1 片雪花', art:'', ink:'#1E1B2E'}};
   const label = (s, l) => special[s.v]?.label ?? `${l} = ❄️ ${s.v}`;
   const zhLabel = (s, l) => special[s.v]?.zh ?? `每個 ${l} 得到 ${s.v} 片雪花`;
   const letter = $('#wheel-letter');

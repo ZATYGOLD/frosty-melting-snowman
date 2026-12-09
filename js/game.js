@@ -115,13 +115,13 @@ export function pressLetter(l){
   wheel.spin(l, seg=>{
     state.spinLetter = null;
     reveal(l);
-    const special = seg.v==='sun' || seg.v==='life', earned = special ? RULES.minFlakes : count * seg.v;
+    const special = typeof seg.v!=='number', earned = special ? RULES.minFlakes : count * seg.v;
     addBank(earned);
     sound.ding(count);
     if(seg.v==='sun'){ meltOne(); toast(`The sun! Frosty melts! +${earned} ❄️ 太陽來了！`, true); }
     else if(seg.v==='life'){ gainLife(); toast(`Free life! +${earned} ❄️ 多一條命！`); }
-    else { setTimeout(()=>sound.coin(), count*RULES.tileStep*1000); toast(`${count} × ${l}! +${earned} ❄️`); cheer(); }
-    afterLetter(Math.max(revealHold(count), special ? 2200 : 0));
+    else { setTimeout(()=>sound.coin(), count*RULES.tileStep*1000); toast(seg.v==='blank' ? `Blank! +${earned} ❄️ 空白！` : `${count} × ${l}! +${earned} ❄️`); cheer(); }
+    afterLetter(Math.max(revealHold(count), seg.v==='sun' || seg.v==='life' ? 2200 : 0));
   });
 }
 
