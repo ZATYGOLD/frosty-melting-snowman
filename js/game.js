@@ -55,6 +55,14 @@ export function meltOne(){
   say(lineFor(state.melt), true);
 }
 
+export function gainLife(){
+  state.melt = Math.max(0, state.melt-1);
+  clearTimeout(state.cheerTimer);
+  setMood(moodFor(state.melt));
+  sound.win();
+  say(['Thank you! I feel better!', '謝謝！我好多了！']);
+}
+
 export function endPhrase(won){
   const stars = won ? (state.melt<=1 ? 3 : state.melt<=Math.floor(RULES.lives/2) ? 2 : 1) : 0;
   state.stars[state.round] = stars;
@@ -85,22 +93,22 @@ export function pressLetter(l){
   update();
   wheel.spin(l, seg=>{
     state.spinLetter = null;
-    if(seg.v==='sun'){
-      meltOne(); sound.miss();
-      toast(`The sun! Frosty melts! No ${l}. 太陽來了！`, true);
-      afterLetter(2200);
+    if(seg.v==='sun' || seg.v==='life'){
+      addBank(RULES.minFlakes);
+      if(seg.v==='sun'){ meltOne(); sound.miss(); toast(`The sun! Frosty melts! No ${l}. +${RULES.minFlakes} ❄️ 太陽來了！`, true); afterLetter(2200); }
+      else { gainLife(); toast(`Free life! No ${l}. +${RULES.minFlakes} ❄️ 多一條命！`); afterLetter(1800); }
       return;
     }
     reveal(l);
+    const earned = Math.max(RULES.minFlakes, count * seg.v);
+    addBank(earned);
     if(count){
-      const earned = count * seg.v;
-      addBank(earned);
       sound.ding(count); setTimeout(()=>sound.coin(), count*RULES.tileStep*1000);
       toast(`${count} × ${l}! +${earned} ❄️`);
       cheer();
     } else {
       meltOne(); sound.miss();
-      toast(`No ${l}! Frosty melts! 沒有 ${l}！`, true);
+      toast(`No ${l}! Frosty melts! +${earned} ❄️ 沒有 ${l}！`, true);
     }
     afterLetter(count ? revealHold(count) : 2200);
   });

@@ -97,6 +97,11 @@ export const meltScale = level => { const f = level / RULES.lives; return level>
 
 export function dropParts(svg){
   PARTS.forEach(p=>{
+    if(p.at>state.melt){
+      svg.querySelector(`.debris[data-part="${p.key}"]`)?.remove();
+      svg.querySelector(`.part[data-part="${p.key}"]`).style.display = '';
+      return;
+    }
     if(p.at>state.melt || svg.querySelector(`.debris[data-part="${p.key}"]`)) return;
     const [sx, sy] = meltScale(p.at-1);
     const x = 110 + (p.from[0]-110)*sx, y = 304 - (304-p.from[1])*sy;

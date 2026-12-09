@@ -12,7 +12,7 @@ export const VIEWS = {
       <h1 class="title">Melting<br>Snowman</h1>
       <p class="sub" style="text-align:left">Work together. Save <b>Frosty</b> from the sun!<span class="zh">全班一起合作，救救 Frosty！</span></p>
       ${steps([['🔤','Pick a <b>consonant</b>.<span class="zh">選一個子音</span>'],['🎡','The <b>wheel</b> gives ❄️<span class="zh">轉盤決定雪花</span>'],['🅰️','<b>Buy</b> vowels with ❄️<span class="zh">用雪花買母音</span>'],['☀️','Wrong? Frosty <b>melts</b>!<span class="zh">答錯 Frosty 會融化</span>']])}
-      <div class="field"><span class="field-label">Phrases<span class="zh">題數</span></span>${choices('count',[3,5,7])}</div>
+      <div class="field"><span class="field-label">Phrases<span class="zh">題數</span></span>${choices('count',RULES.phraseCounts)}</div>
       <div class="row">${btn('Start ▶<span class="zh">開始</span>','start',{primary:true})}${btn('❓ How to play<span class="zh">玩法說明</span>','howto',{kind:'ghost'})}</div>
     </div></div>`,
 
